@@ -1,100 +1,96 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { approach } from "@/lib/constants";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
+import { aboutFacts, coreValues } from "@/lib/constants";
+import { ArrowRight, Compass, Network, ShieldCheck, BookOpen } from "lucide-react";
+import { SectionBadge } from "@/components/ui/SectionBadge";
+
+function getValueIcon(iconName: string) {
+  switch (iconName) {
+    case "network":
+      return <Network className="h-5 w-5 text-signal-teal" />;
+    case "compass":
+      return <Compass className="h-5 w-5 text-signal-teal" />;
+    case "shield-check":
+      return <ShieldCheck className="h-5 w-5 text-signal-teal" />;
+    case "book-open":
+      return <BookOpen className="h-5 w-5 text-signal-teal" />;
+    default:
+      return <Network className="h-5 w-5 text-signal-teal" />;
+  }
+}
 
 export function AboutSection() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } },
-  };
-
   return (
-    <section
-      id="about"
-      className="section bg-surface-50 dark:bg-surface-950"
-      aria-labelledby="about-heading"
-    >
-      <div className="container">
-        <div className="grid lg:grid-cols-2 gap-space-4xl lg:gap-space-6xl items-start">
-          <div>
-            <p className="text-body text-brand-600 dark:text-brand-400 font-medium mb-4 animate-in">
-              Về Synapse Codex
-            </p>
-            <h2 id="about-heading" className="text-display-md font-bold text-surface-950 dark:text-surface-50 mb-6 animate-in stagger-1">
-              Cách tiếp cận <span className="gradient-text">của chúng tôi</span>
-            </h2>
-            <p className="text-body-lg text-surface-600 dark:text-surface-400 mb-8 animate-in stagger-2">
-              Chúng tôi tập trung vào việc hiểu bài toán thực tế của doanh nghiệp và xây dựng giải pháp
-              phù hợp — từ khâu trao đổi nhu cầu đến triển khai và phát triển tiếp theo.
-            </p>
+    <section id="about" className="py-24 bg-slate-50 text-navy relative overflow-hidden scroll-mt-20 border-t border-slate-200">
+      <div className="relative max-w-7xl mx-auto px-6">
+        {/* Tuyên bố sứ mệnh & Tầm nhìn */}
+        <div className="max-w-4xl mb-16">
+          <SectionBadge>Về Synapse Codex</SectionBadge>
 
-            <div className="flex flex-wrap gap-3 animate-in stagger-3">
-              <span className="px-4 py-2 text-body-sm font-medium bg-brand-50 dark:bg-brand-950/30 text-brand-700 dark:text-brand-300 rounded-full border border-brand-200 dark:border-brand-800">
-                Tập trung vào bài toán thực tế
-              </span>
-              <span className="px-4 py-2 text-body-sm font-medium bg-accent-50 dark:bg-accent-950/30 text-accent-700 dark:text-accent-300 rounded-full border border-accent-200 dark:border-accent-800">
-                Linh hoạt theo nhu cầu
-              </span>
-              <span className="px-4 py-2 text-body-sm font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 rounded-full border border-surface-200 dark:border-surface-700">
-                Chú trọng khả năng phát triển
-              </span>
-              <span className="px-4 py-2 text-body-sm font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 rounded-full border border-surface-200 dark:border-surface-700">
-                Đồng hành trong quá trình phát triển
-              </span>
-            </div>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight mb-6 font-heading vietnamese-heading-safe">
+            Kết nối con người, quy trình và công nghệ thành một hệ thống thống nhất.
+          </h2>
 
-            <div className="mt-space-6xl pt-space-6xl border-t border-surface-200 dark:border-surface-800 text-center">
-              <h3 className="text-heading-xl font-semibold text-surface-900 dark:text-surface-100 mb-4 animate-in">
-                Sẵn sàng trao đổi bài toán của bạn?
-              </h3>
-              <p className="text-body-lg text-surface-600 dark:text-surface-400 mb-8 animate-in stagger-1">
-                Chia sẻ nhu cầu với Synapse Codex để cùng thảo luận về hướng tiếp cận phù hợp.
-              </p>
-              <Button size="lg" asChild className="animate-in stagger-2">
-                <a href="#contact">Liên hệ với chúng tôi</a>
-              </Button>
-            </div>
-          </div>
-
-          <div>
-            <motion.div
-              className="grid gap-6"
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
-              role="list"
-            >
-              {approach.map((item, _index) => (
-                <motion.article
-                  key={item.title}
-                  variants={itemVariants}
-                  role="listitem"
-                >
-                  <Card variant="hover" className="group">
-                    <div className="p-6 lg:p-8">
-                      <h3 className="text-heading-md font-semibold text-surface-900 dark:text-surface-100 mb-3 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-body text-surface-600 dark:text-surface-400">
-                        {item.description}
-                      </p>
-                    </div>
-                  </Card>
-                </motion.article>
-              ))}
-            </motion.div>
-          </div>
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-3xl">
+            Tên gọi của chúng tôi kết hợp giữa <strong className="text-navy font-semibold">"Synapse"</strong> (khớp thần kinh, nơi tín hiệu được truyền đi thông suốt) và <strong className="text-navy font-semibold">"Codex"</strong> (bộ sách tri thức, sự tích lũy kinh nghiệm và gợi nhắc code). Synapse Codex sinh ra để trở thành người kết nối: hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.
+          </p>
         </div>
 
+        {/* Facts Row từ constants */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-20 pb-16 border-b border-slate-200/90">
+          {aboutFacts.map((f) => (
+            <div key={f.label} className="border-l-2 border-petrol/40 pl-4">
+              <p className="text-xs uppercase font-bold text-petrol tracking-wider mb-1 font-heading">
+                {f.label}
+              </p>
+              <p className="text-sm sm:text-base text-navy font-bold leading-snug">{f.value}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* 4 Giá trị cốt lõi theo Brand Brief */}
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5">
+            <h3 className="text-2xl sm:text-3xl font-black text-navy mb-4 font-heading">
+              4 Giá trị cốt lõi trong mọi hành động
+            </h3>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8 font-normal">
+              Chúng tôi không chạy theo thuật ngữ hào nhoáng hay cam kết suông. Uy tín được chứng minh qua tính chuẩn mực, kỷ luật quy trình và hiệu quả vận hành thật của khách hàng.
+            </p>
+
+            <a
+              href="#case-studies"
+              className="btn-cta px-7 py-3.5"
+            >
+              Xem ca điển hình thực tế
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
+            {coreValues.map((item, idx) => (
+              <div
+                key={item.title}
+                className="bg-white border border-slate-200 hover:border-petrol/40 rounded-2xl p-6 transition-all duration-200 shadow-xs hover:shadow-md group"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-petrol/10 text-petrol flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    {getValueIcon(item.icon)}
+                  </div>
+                  <span className="text-xl font-heading font-black text-petrol/30 group-hover:text-petrol transition-colors">
+                    0{idx + 1}
+                  </span>
+                </div>
+                <h4 className="font-bold text-navy text-base mb-2 font-heading group-hover:text-petrol transition-colors">
+                  {item.title}
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

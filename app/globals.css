@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --font-plus-jakarta: "Avenir Next", "Trebuchet MS", sans-serif;
-    --font-jetbrains-mono: "SFMono-Regular", Consolas, monospace;
+    --font-be-vietnam-pro: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-montserrat: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
   * {
@@ -13,7 +13,6 @@
   }
 
   html {
-    @apply scroll-smooth;
     scroll-behavior: smooth;
   }
 
@@ -24,12 +23,63 @@
   }
 
   body {
-    @apply bg-surface-50 text-surface-900 dark:bg-surface-950 dark:text-surface-50 font-sans antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-paper-white text-navy dark:bg-surface-950 dark:text-surface-50 font-sans antialiased;
+    /* Đảm bảo khoảng cách dòng tối thiểu 1.5 để dấu tiếng Việt (Ỹ, Ừ, Ệ, Ấ) không chạm dòng trên */
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Montserrat cho các tiêu đề lớn — line-height >= 1.35 chống dính dấu tiếng Việt (Ả, Ồ, Ừ, Ấ, Ệ, Ỹ) */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-montserrat), system-ui, sans-serif;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    padding-top: 0.12em;
+    padding-bottom: 0.05em;
+  }
+
+  /* Đảm bảo các tiêu đề viết hoa tiếng Việt (như "QUẢN LÝ HỒ SƠ MỘT CỬA") không bị dính dấu vào dòng trên */
+  .uppercase,
+  [class*="uppercase"] {
+    line-height: 1.42;
+    padding-top: 0.12em;
+  }
+
+  .vietnamese-heading-safe {
+    line-height: 1.45 !important;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.15rem !important;
+  }
+
+  /* Đảm bảo độ cao dòng an toàn cho tiếng Việt */
+  p, li, span, input, textarea, button {
+    line-height: 1.6;
+  }
+
+  /* Bật tính năng số đều cột (tabular-nums) cho bảng, dashboard, số liệu thống kê */
+  .tabular-nums,
+  table td,
+  table th,
+  [data-tabular="true"] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Hệ thống lưới chuẩn nhận diện Synapse Codex: 12 cột Desktop, 4 cột Mobile, bước lưới chuẩn 8px */
+  .grid-12-desktop-4-mobile {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem; /* 16px = 2 x 8px */
+  }
+  @media (min-width: 1024px) {
+    .grid-12-desktop-4-mobile {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.5rem; /* 24px = 3 x 8px */
+    }
   }
 
   ::selection {
-    @apply bg-brand-500/30 text-surface-900 dark:text-surface-50;
+    @apply bg-signal-teal/20 text-navy dark:text-surface-50;
   }
 
   ::-webkit-scrollbar {
@@ -79,7 +129,7 @@
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-brand-500 via-brand-600 to-accent-500 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-navy via-petrol to-signal-teal bg-clip-text text-transparent;
   }
 
   .gradient-text-subtle {
@@ -100,17 +150,27 @@
 
   .hero-visual::before {
     inset: 8%;
-    border: 1px solid rgb(34 211 238 / 0.28);
-    box-shadow: 0 0 60px rgb(6 182 212 / 0.12);
+    border: 1px solid rgba(4, 96, 145, 0.3);
+    box-shadow: 0 0 60px rgba(4, 96, 145, 0.15);
     transform: rotate(-18deg) scaleX(1.2);
     animation: orbitalDrift 18s linear infinite;
   }
 
   .hero-visual::after {
     inset: 18%;
-    border: 1px solid rgb(249 115 22 / 0.22);
+    border: 1px solid rgba(20, 168, 172, 0.25);
+    box-shadow: 0 0 40px rgba(20, 168, 172, 0.1);
     transform: rotate(24deg) scaleY(0.7);
     animation: orbitalDrift 13s linear infinite reverse;
+  }
+
+  /* Motif "Trang mở" — góc vát 45° ở góc dưới cùng bên phải theo Art Direction */
+  .card-chamfer {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+  }
+
+  .card-chamfer-lg {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 32px), calc(100% - 32px) 100%, 0 100%);
   }
 
   .btn {
@@ -125,8 +185,13 @@
     transform: translateX(3px);
   }
 
+  /* Nút CTA chuẩn thương hiệu: Nền Teal Deep (#0E7C80) đạt tương phản WCAG 2 AA 5.0:1 */
+  .btn-cta {
+    @apply inline-flex items-center justify-center gap-2 bg-teal-deep hover:bg-teal-deep-hover text-white font-bold rounded-xl transition-all duration-200 text-sm shadow-md hover:shadow-lg hover:shadow-teal-deep/20 tracking-wide;
+  }
+
   .btn-primary {
-    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-shadow-md hover:shadow-shadow-lg hover:shadow-glow;
+    @apply btn-cta;
   }
 
   .btn-secondary {

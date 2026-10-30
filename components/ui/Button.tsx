@@ -16,12 +16,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-normal ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-50 dark:focus-visible:ring-offset-surface-950 disabled:opacity-50 disabled:pointer-events-none";
 
     const variants = {
-      primary: "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-shadow-md hover:shadow-shadow-lg hover:shadow-glow",
+      primary: "bg-teal-deep text-white hover:bg-teal-deep-hover active:bg-teal-deep-hover shadow-md hover:shadow-lg hover:shadow-teal-deep/20",
       secondary:
         "bg-surface-100 text-surface-900 hover:bg-surface-200 dark:bg-surface-800 dark:text-surface-50 dark:hover:bg-surface-700 border border-surface-200 dark:border-surface-700",
       ghost: "bg-transparent text-surface-600 hover:bg-surface-100 dark:text-surface-400 dark:hover:bg-surface-800",
       outline:
-        "border-2 border-brand-600 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950 dark:text-brand-400 dark:border-brand-400",
+        "border-2 border-teal-deep text-teal-deep hover:bg-teal-deep/10 dark:hover:bg-teal-deep/20",
     };
 
     const sizes = {

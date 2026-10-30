@@ -1,120 +1,234 @@
 "use client";
 
-import { useState } from "react";
-import { Code, Users, RefreshCw, Brain, Mail, Megaphone, Check } from "lucide-react";
-import { solutions } from "@/lib/constants";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import type { ReactNode } from "react";
+import { solutions, targetSegments, technologyApproach } from "@/lib/constants";
+import {
+  Workflow,
+  LayoutDashboard,
+  Smartphone,
+  HeartHandshake,
+  ArrowRight,
+  CheckCircle2,
+  Building2,
+  Landmark,
+  Layers,
+} from "lucide-react";
+import { SectionBadge } from "@/components/ui/SectionBadge";
+
+const ICON_MAP: Record<string, ReactNode> = {
+  "codex-flow": <Workflow className="h-6 w-6 text-signal-teal" />,
+  "codex-web": <LayoutDashboard className="h-6 w-6 text-petrol" />,
+  "codex-mobile": <Smartphone className="h-6 w-6 text-signal-teal" />,
+  "codex-care": <HeartHandshake className="h-6 w-6 text-petrol" />,
+};
+
+const PILLAR_ACCENTS = [
+  { border: "border-slate-200 hover:border-petrol/60", badge: "bg-petrol/10 text-petrol border-petrol/20", num: "bg-petrol/10 text-petrol" },
+  { border: "border-slate-200 hover:border-teal-deep/60", badge: "bg-teal-deep/10 text-teal-deep border-teal-deep/20", num: "bg-teal-deep/10 text-teal-deep" },
+  { border: "border-slate-200 hover:border-signal-teal/60", badge: "bg-signal-teal/15 text-navy border-signal-teal/30", num: "bg-signal-teal/15 text-navy" },
+  { border: "border-slate-200 hover:border-navy/50", badge: "bg-navy/10 text-navy border-navy/20", num: "bg-navy/10 text-navy" },
+];
 
 export function SolutionsSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const _containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeOut" as const },
-    },
-  };
-
-  const iconComponents = {
-    code: Code,
-    users: Users,
-    "refresh-cw": RefreshCw,
-    brain: Brain,
-    mail: Mail,
-    megaphone: Megaphone,
-  };
-
   return (
-    <section
-      id="solutions"
-      className="section bg-surface-50 dark:bg-surface-950"
-      aria-labelledby="solutions-heading"
-    >
-      <div className="container">
-        <div className="text-center max-w-3xl mx-auto mb-space-6xl">
-          <p className="text-body text-brand-600 dark:text-brand-400 font-medium mb-4 animate-in">
-            Giải pháp của chúng tôi
-          </p>
-          <h2 id="solutions-heading" className="text-display-md font-bold text-surface-950 dark:text-surface-50 mb-6 animate-in stagger-1 text-balance">
-            Các giải pháp số cho nhu cầu <span className="gradient-text">thực tế</span>
+    <section id="solutions" className="py-24 bg-paper-white text-navy relative overflow-hidden scroll-mt-20">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-navy via-petrol to-signal-teal opacity-20" />
+
+      <div className="relative max-w-7xl mx-auto px-6">
+        {/* Header Section */}
+        <div className="max-w-3xl mb-16">
+          <SectionBadge>Bộ giải pháp Codex Suite — Bức tranh toàn cảnh</SectionBadge>
+
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight tracking-tight mb-5 font-heading vietnamese-heading-safe">
+            4 Sản phẩm cốt lõi,{" "}
+            <span className="text-petrol">một nền dữ liệu thống nhất.</span>
           </h2>
-          <p className="text-body-lg text-surface-600 dark:text-surface-400 animate-in stagger-2">
-            Mỗi giải pháp được thiết kế để giải quyết bài toán thực tế, không bán gói giải pháp có sẵn.
+
+          <p className="text-base sm:text-lg text-slate-gray leading-relaxed font-normal">
+            <strong className="text-navy font-semibold">Codex Flow</strong> là bước khởi đầu then chốt: lắng nghe, khảo sát và chuẩn hóa quy trình thực tế. Từ đó, <strong className="text-navy font-semibold">Codex Web</strong> và <strong className="text-navy font-semibold">Codex Mobile</strong> hiện thực hóa dòng dữ liệu thông suốt, cùng <strong className="text-navy font-semibold">Codex Care</strong> bảo chứng hiệu quả lâu dài. <span className="text-slate-500">Xem các phân hệ kỹ thuật chi tiết ở phần bên dưới.</span>
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {solutions.map((solution, index) => {
-            const Icon = iconComponents[solution.icon as keyof typeof iconComponents] || Code;
-            const isActive = activeIndex === index;
-
+        {/* 4 Thẻ sản phẩm */}
+        <div className="grid md:grid-cols-2 gap-8 mb-20">
+          {solutions.map((sol, idx) => {
+            const accent = PILLAR_ACCENTS[idx] || PILLAR_ACCENTS[0];
             return (
-              <motion.div
-                key={solution.id}
-                variants={itemVariants}
-                className="group relative"
-                onMouseEnter={() => setActiveIndex(index)}
+              <div
+                key={sol.id}
+                className={`group relative bg-white border-2 ${accent.border} p-8 transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-petrol/5 rounded-2xl card-chamfer flex flex-col justify-between`}
               >
-                <Card
-                  variant="default"
-                  className={cn(
-                    "h-full relative overflow-hidden transition-all duration-slower hover:shadow-shadow-xl",
-                    isActive ? "ring-2 ring-brand-500/30 shadow-shadow-xl shadow-glow" : "",
-                  )}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br from-brand-500/5 via-transparent to-accent-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" aria-hidden="true" />
-                  <div className="relative p-6 lg:p-8 h-full flex flex-col">
-                    <div
-                      className={cn(
-                        "w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-normal",
-                        isActive
-                          ? "bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-shadow-lg shadow-glow"
-                          : "bg-surface-100 dark:bg-surface-800 text-brand-600 dark:text-brand-400 group-hover:bg-brand-500 group-hover:text-white",
-                      )}
-                    >
-                      <Icon className="h-7 w-7" aria-hidden="true" />
+                <div>
+                  {/* Header thẻ: Số thứ tự + Icon + Badge */}
+                  <div className="flex items-center justify-between gap-4 mb-6">
+                    <div className="flex items-center gap-3.5">
+                      <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black font-heading ${accent.num}`}>
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="w-12 h-12 rounded-xl bg-petrol/10 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        {ICON_MAP[sol.id] ?? <Workflow className="h-6 w-6 text-petrol" />}
+                      </div>
                     </div>
 
-                    <h3 className="text-heading-lg font-semibold text-surface-900 dark:text-surface-100 mb-3">
-                      {solution.title}
-                    </h3>
-                    <p className="text-body text-surface-600 dark:text-surface-400 mb-6 flex-1">
-                      {solution.description}
-                    </p>
-
-                    <ul className="space-y-3 mb-8" role="list">
-                      {solution.features.map((feature, i) => (
-                        <li key={i} className="flex items-start gap-3 text-body-sm text-surface-600 dark:text-surface-400 group-hover:text-surface-700 dark:group-hover:text-surface-300 transition-colors">
-                          <Check className="h-5 w-5 flex-shrink-0 text-brand-500 mt-0.5" aria-hidden="true" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-
+                    <span className={`text-xs font-bold border px-3 py-1 rounded-full uppercase tracking-wider ${accent.badge}`}>
+                      {sol.badge}
+                    </span>
                   </div>
-                </Card>
-              </motion.div>
+
+                  {/* Tên và Mô tả */}
+                  <h3 className="text-xl sm:text-2xl font-black text-navy mb-3 group-hover:text-petrol transition-colors font-heading leading-snug">
+                    {sol.title}
+                  </h3>
+                  <p className="text-sm text-slate-gray leading-relaxed mb-6 font-normal">
+                    {sol.description}
+                  </p>
+
+                  {/* Danh sách năng lực then chốt */}
+                  <ul className="space-y-2.5 mb-8 border-t border-slate-100 pt-5">
+                    {sol.features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                        <CheckCircle2 className="h-4 w-4 text-signal-teal shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Chân thẻ */}
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                    {sol.shortName}
+                  </span>
+                  <a
+                    href="#services"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-petrol hover:text-signal-teal group-hover:gap-2 transition-all"
+                  >
+                    Xem phân hệ <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
             );
           })}
         </div>
 
-        <div className="mt-space-5xl text-center animate-in stagger-3">
-          <Button variant="outline" size="lg" asChild>
-            <a href="#contact">Trao đổi giải pháp phù hợp</a>
-          </Button>
+        {/* Khối đóng gói theo 2 phân khúc khách hàng */}
+        <div id="segments" className="scroll-mt-24">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <SectionBadge>Đóng gói theo nhu cầu đặc thù</SectionBadge>
+            <h3 className="text-2xl sm:text-3xl font-black text-navy mt-1 font-heading vietnamese-heading-safe">
+              Hai thị trường cùng một lời hứa, thiết kế riêng theo đặc thù
+            </h3>
+            <p className="text-sm text-slate-gray mt-2 font-normal">
+              Doanh nghiệp cần hiệu quả và đo lường ROI; Cơ quan Nhà nước cần an toàn, tuân thủ pháp lý và phục vụ người dân tốt hơn.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {targetSegments.map((seg) => (
+              <div
+                key={seg.id}
+                className="bg-white border-2 border-slate-200 rounded-2xl card-chamfer p-8 relative overflow-hidden shadow-sm hover:border-petrol/40 transition-all"
+              >
+                {/* Header phân khúc */}
+                <div className="flex items-center gap-3.5 mb-5">
+                  <div className="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">
+                    {seg.id === "business" ? (
+                      <Building2 className="h-5 w-5 text-signal-teal" />
+                    ) : (
+                      <Landmark className="h-5 w-5 text-signal-teal" />
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-petrol uppercase tracking-wider">
+                      {seg.tag}
+                    </span>
+                    <h4 className="text-xl font-black text-navy font-heading">{seg.title}</h4>
+                  </div>
+                </div>
+
+                {/* Lời hứa thương hiệu */}
+                <div className="bg-petrol/5 border-l-4 border-signal-teal p-3.5 rounded-r-xl mb-6">
+                  <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-0.5">Lời hứa</p>
+                  <p className="text-sm font-bold text-navy italic">"{seg.promise}"</p>
+                </div>
+
+                {/* Nỗi đau giải quyết */}
+                <div className="mb-6">
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">
+                    Bài toán cần giải quyết:
+                  </p>
+                  <ul className="space-y-2">
+                    {seg.painPoints.map((pain, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-600">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0 mt-1.5" />
+                        <span>{pain}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Giải pháp cam kết */}
+                <div className="pt-4 border-t border-slate-100">
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">
+                    {seg.solution}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {seg.keyValues.map((v, i) => (
+                      <span
+                        key={i}
+                        className="text-xs font-semibold bg-paper-white text-navy border border-slate-200 px-2.5 py-1 rounded-md"
+                      >
+                        ✓ {v}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Dải Kiến trúc công nghệ mở phục vụ Giám đốc CNTT & Cán bộ chuyên trách */}
+          <div className="mt-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 card-chamfer shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Layers className="h-4 w-4 text-petrol" />
+                  <span className="text-xs font-bold text-petrol uppercase tracking-wider">
+                    Chuẩn công nghệ &amp; Kết nối liên thông
+                  </span>
+                </div>
+                <h4 className="text-lg sm:text-xl font-bold text-navy font-heading">
+                  {technologyApproach.title}
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-gray mt-1 max-w-2xl font-normal">
+                  {technologyApproach.description}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                {technologyApproach.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="text-xs font-mono font-medium px-2.5 py-1 rounded-md bg-slate-50 text-slate-700 border border-slate-200"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+              {technologyApproach.highlights.map((h) => (
+                <div key={h.label} className="border-l-2 border-signal-teal/60 pl-3">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                    {h.label}
+                  </span>
+                  <p className="text-xs sm:text-sm font-semibold text-navy mt-0.5">
+                    {h.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

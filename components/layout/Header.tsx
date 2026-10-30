@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Menu, X, LogOut, User as UserIcon } from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
+import {
+  Menu, X, LogOut, User as UserIcon,
+  LayoutDashboard, FolderKanban, Settings, ChevronDown,
+} from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { navigation } from "@/lib/constants";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
 
 interface UserProfile {
   id?: number;
@@ -18,31 +19,43 @@ interface UserProfile {
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const adminMenuRef = useRef<HTMLDivElement>(null);
+
+  const handleLogoClick = (e: React.MouseEvent) => {
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   useEffect(() => {
-    // 1. Kiểm tra trạng thái cuộn trang
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    // 2. Đọc thông tin người dùng từ localStorage khi tải trang
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
-      try {
-        setCurrentUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error("Lỗi đọc dữ liệu người dùng:", e);
-      }
+      try { setCurrentUser(JSON.parse(storedUser)); } catch { /* ignore */ }
     }
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    // Close admin dropdown on outside click
+    const handleClickOutside = (e: MouseEvent) => {
+      if (adminMenuRef.current && !adminMenuRef.current.contains(e.target as Node)) {
+        setIsAdminMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
-  // Xử lý đăng xuất
   const handleLogout = () => {
     localStorage.removeItem("user");
     setCurrentUser(null);
@@ -50,153 +63,210 @@ export function Header() {
     router.push("/login");
   };
 
+  // Light frosted header
+  const headerBg = isScrolled
+    ? "bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-200/80"
+    : "bg-white/80 backdrop-blur-md border-b border-slate-100";
+
+  const navLinkClass = "text-slate-700 hover:text-petrol font-medium";
+
   return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-normal",
-        isScrolled
-          ? "bg-surface-50/80 dark:bg-surface-950/80 backdrop-blur-xl border-b border-surface-200/50 dark:border-surface-800/50 shadow-shadow-sm"
-          : "bg-transparent",
-      )}
-      role="banner"
-    >
-      <nav className="container" aria-label="Main navigation">
-        <div className={cn("flex items-center justify-between transition-[height] duration-normal", isScrolled ? "h-14 lg:h-16" : "h-16 lg:h-20")}>
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${headerBg}`} role="banner">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="flex items-center justify-between h-16 lg:h-18">
+
+          {/* Logo */}
           <Link
             href="/"
-            className={cn("flex items-center gap-2 text-heading-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 rounded-lg", isScrolled ? "text-surface-900 dark:text-surface-50 focus-visible:ring-offset-surface-50 dark:focus-visible:ring-offset-surface-950" : "text-surface-50 focus-visible:ring-offset-surface-950")}
-            aria-label="Synapse Codex - Trang chủ"
+            onClick={handleLogoClick}
+            className="group transition cursor-pointer"
+            aria-label="Synapse Codex — Về trang chủ"
           >
-            <Image src="/icons/synapse-icon.svg" alt="" width={36} height={36} className="h-9 w-9 object-contain" priority />
-            <span>Synapse Codex</span>
+            <Logo variant="horizontal" isDarkBackground={false} />
           </Link>
 
-          {/* Menu máy tính */}
-          <div className="hidden lg:flex lg:items-center lg:gap-8">
+          {/* Desktop nav */}
+          <nav className="hidden lg:flex items-center gap-7">
             {navigation.map((item) => (
               <Link
-                key={`desktop-${item.href}`}
+                key={item.href}
                 href={item.href}
-                className={cn("text-body-sm font-medium hover:text-brand-300 transition-colors duration-fast relative after:absolute after:bottom-[-4px] after:left-0 after:h-0.5 after:w-0 after:bg-brand-400 after:transition-all hover:after:w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 rounded", isScrolled ? "text-surface-600 dark:text-surface-400 focus-visible:ring-offset-surface-50 dark:focus-visible:ring-offset-surface-950" : "text-surface-300 focus-visible:ring-offset-surface-950")}
+                className={`text-sm font-medium transition ${navLinkClass}`}
               >
                 {item.label}
               </Link>
             ))}
-          </div>
+          </nav>
 
-          {/* Nút thao tác trên máy tính */}
-          <div className="hidden lg:flex lg:items-center lg:gap-3">
+          {/* Desktop actions */}
+          <div className="hidden lg:flex items-center gap-3">
             {currentUser ? (
-              <div className="flex items-center gap-4">
-                <span className={cn("flex items-center gap-2 text-sm font-medium", isScrolled ? "text-surface-700 dark:text-surface-200" : "text-surface-100")}>
-                  <UserIcon className="h-4 w-4 text-cyan-400" />
-                  Xin chào, <span className="font-semibold text-cyan-400">{currentUser.full_name || currentUser.username}</span>
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
+              <div className="flex items-center gap-3">
+                {/* Admin dropdown */}
+                {currentUser.role === "admin" && (
+                  <div className="relative" ref={adminMenuRef}>
+                    <button
+                      onClick={() => setIsAdminMenuOpen((v) => !v)}
+                      className="flex items-center gap-1.5 text-sm font-semibold px-3.5 py-2 rounded-lg bg-petrol hover:bg-navy text-white transition"
+                    >
+                      <LayoutDashboard className="h-4 w-4" />
+                      Admin
+                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isAdminMenuOpen ? "rotate-180" : ""}`} />
+                    </button>
+
+                    {isAdminMenuOpen && (
+                      <div className="absolute right-0 top-full mt-2 w-52 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1 overflow-hidden">
+                        <div className="px-3 py-2 border-b border-gray-100">
+                          <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">Admin Panel</p>
+                        </div>
+                        <Link
+                          href="/admin/projects"
+                          onClick={() => setIsAdminMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition"
+                        >
+                          <FolderKanban className="h-4 w-4 text-petrol" />
+                          Quản lý Dự án
+                        </Link>
+                        <Link
+                          href="/admin/services"
+                          onClick={() => setIsAdminMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition"
+                        >
+                          <Settings className="h-4 w-4 text-petrol" />
+                          Quản lý Dịch vụ
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* User greeting */}
+                <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <UserIcon className="h-4 w-4 text-signal-teal" />
+                  <span>Xin chào, <span className="font-bold text-petrol">{currentUser.full_name || currentUser.username}</span></span>
+                </div>
+
+                {/* Logout */}
+                <button
                   onClick={handleLogout}
-                  className={cn("flex items-center gap-1 text-red-400 hover:bg-red-500/10 hover:text-red-300", isScrolled ? "" : "hover:bg-white/10")}
+                  className="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition"
                 >
                   <LogOut className="h-4 w-4" />
                   Đăng xuất
-                </Button>
+                </button>
               </div>
             ) : (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  asChild
-                  className={isScrolled ? "text-surface-700 dark:text-surface-200" : "text-surface-100 hover:bg-white/10 hover:text-white"}
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/login"
+                  className="text-xs font-semibold px-3.5 py-2 rounded-lg text-slate-700 hover:text-navy hover:bg-slate-100 transition"
                 >
-                  <Link href="/login">Đăng nhập</Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href="/register">Đăng ký</Link>
-                </Button>
-              </>
+                  Đăng nhập
+                </Link>
+                <a
+                  href="/#contact"
+                  className="btn-cta text-xs px-4 py-2.5"
+                >
+                  Đặt lịch tư vấn quy trình
+                </a>
+              </div>
             )}
           </div>
 
-          {/* Nút Menu Mobile */}
+          {/* Mobile hamburger */}
           <button
-            className={cn("lg:hidden p-2 rounded-lg hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500", isScrolled ? "text-surface-600 dark:text-surface-400 dark:hover:bg-surface-800" : "text-surface-300")}
+            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-menu"
             aria-label={isMobileMenuOpen ? "Đóng menu" : "Mở menu"}
           >
             {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
-        {/* Menu mở rộng trên Mobile */}
-        <div
-          id="mobile-menu"
-          className={cn(
-            "lg:hidden overflow-hidden rounded-b-2xl border-x border-b transition-all duration-normal ease-out-expo",
-            isMobileMenuOpen ? "max-h-[36rem] opacity-100 pb-6" : "max-h-0 border-transparent opacity-0",
-            isScrolled
-              ? "border-surface-200/80 bg-surface-50/95 dark:border-surface-800/80 dark:bg-surface-950/95"
-              : "border-white/10 bg-surface-950/95",
-          )}
-          role="navigation"
-          aria-label="Mobile navigation"
-        >
-          <div className="space-y-1 px-2 pt-4">
+        {/* Mobile menu */}
+        {isMobileMenuOpen && (
+          <div className="lg:hidden absolute left-0 right-0 top-full bg-white border-b border-gray-200 shadow-lg px-6 py-4 space-y-1">
+            {/* Nav links */}
             {navigation.map((item) => (
               <Link
-                key={`mobile-${item.href}`}
+                key={item.href}
                 href={item.href}
-                className={cn(
-                  "block rounded-xl px-3 py-3 text-body font-medium transition-colors duration-fast",
-                  isScrolled
-                    ? "text-surface-700 hover:bg-surface-100 hover:text-surface-950 dark:text-surface-300 dark:hover:bg-surface-800 dark:hover:text-white"
-                    : "text-surface-200 hover:bg-white/10 hover:text-white",
-                )}
                 onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-slate-50 hover:text-petrol transition"
               >
                 {item.label}
               </Link>
             ))}
 
-            <div className={cn(
-              "mt-3 flex flex-col gap-3 border-t pt-4",
-              isScrolled ? "border-surface-200 dark:border-surface-800" : "border-white/10",
-            )}>
+            <div className="border-t border-gray-100 pt-3 mt-3 space-y-2">
               {currentUser ? (
                 <>
-                  <div className="flex items-center gap-2 px-3 py-2 text-sm text-surface-200">
-                    <UserIcon className="h-4 w-4 text-cyan-400" />
-                    Xin chào, <span className="font-semibold text-cyan-400">{currentUser.full_name || currentUser.username}</span>
+                  {/* User info */}
+                  <div className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600">
+                    <UserIcon className="h-4 w-4 text-signal-teal" />
+                    Xin chào, <span className="font-bold text-petrol">{currentUser.full_name || currentUser.username}</span>
                   </div>
-                  <Button variant="secondary" className="w-full text-red-400 hover:text-red-300" onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Đăng xuất
-                  </Button>
+
+                  {/* Admin links */}
+                  {currentUser.role === "admin" && (
+                    <div className="bg-petrol/10 border border-petrol/20 rounded-xl p-2 space-y-1">
+                      <p className="px-2 py-1 text-xs font-bold text-petrol uppercase tracking-wider">Admin Panel</p>
+                      <Link
+                        href="/admin/projects"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition"
+                      >
+                        <FolderKanban className="h-4 w-4 text-petrol" /> Quản lý Dự án
+                      </Link>
+                      <Link
+                        href="/admin/services"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition"
+                      >
+                        <Settings className="h-4 w-4 text-petrol" /> Quản lý Dịch vụ
+                      </Link>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition"
+                  >
+                    <LogOut className="h-4 w-4" /> Đăng xuất
+                  </button>
                 </>
               ) : (
                 <>
-                  <Button
-                    variant="secondary"
-                    className={cn(
-                      "w-full",
-                      isScrolled ? "text-surface-900 dark:text-white" : "border-white/20 bg-white/10 text-white hover:bg-white/20",
-                    )}
-                    asChild
+                  <a
+                    href="/#contact"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="btn-cta w-full py-2.5 mb-2"
                   >
-                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>Đăng nhập</Link>
-                  </Button>
-                  <Button className="w-full" asChild>
-                    <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>Đăng ký</Link>
-                  </Button>
+                    Đặt lịch tư vấn quy trình
+                  </a>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/login"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block text-center py-2 text-xs font-medium text-slate-700 border border-slate-200 rounded-lg hover:border-petrol transition"
+                    >
+                      Đăng nhập
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block text-center py-2 text-xs font-semibold bg-petrol hover:bg-navy text-white rounded-lg transition"
+                    >
+                      Đăng ký
+                    </Link>
+                  </div>
                 </>
               )}
             </div>
           </div>
-        </div>
-      </nav>
+        )}
+      </div>
     </header>
   );
 }

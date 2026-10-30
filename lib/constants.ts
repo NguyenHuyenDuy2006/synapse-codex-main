@@ -1,14 +1,18 @@
 export const siteConfig = {
   name: "Synapse Codex",
   legalName: "Công ty TNHH Giải pháp số Synapse Codex",
+  tagline: "Kết nối tri thức – Vận hành thông minh",
+  slogan: "Quy trình trước, phần mềm sau",
+  coreMessage: "Chuyển đổi số bắt đầu từ cách bạn làm việc.",
+  brandEssence: "Kết nối để vận hành thông minh.",
   description:
-    "Synapse Codex cung cấp phần mềm quản lý doanh nghiệp, website, hạ tầng số, Google Workspace, Google Ads và đào tạo AI.",
+    "Synapse Codex là đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Chúng tôi thiết kế lại cách làm việc trước khi viết dòng code đầu tiên, đồng hành cho đến khi hệ thống thực sự được dùng.",
   url: "https://synapsecodex.vn",
-  ogImage: "/images/og-image.png",
+  ogImage: "/images/og-image.svg",
   links: {
     github: "https://github.com/synapse-codex",
     linkedin: "https://linkedin.com/company/synapse-codex",
-    twitter: "https://twitter.com/synapsecodex",
+    facebook: "https://facebook.com/synapsecodex",
   },
   contact: {
     email: "contact@synapsecodex.com",
@@ -19,306 +23,318 @@ export const siteConfig = {
 
 export const navigation = [
   { label: "Giải pháp", href: "/#solutions" },
-  { label: "Dịch vụ", href: "/#services" },
-  { label: "Quy trình", href: "/#process" },
-  { label: "Bài toán hỗ trợ", href: "/#problems" },
+  { label: "Phân hệ", href: "/#services" },
+  { label: "Phân khúc", href: "/#segments" },
+  { label: "Phương pháp", href: "/#process" },
+  { label: "Ca điển hình", href: "/#case-studies" },
   { label: "Về chúng tôi", href: "/#about" },
 ];
 
+/**
+ * 4 Trụ cột sản phẩm chuẩn mô hình Branded House (Synapse Codex Brand Brief)
+ */
 export const solutions = [
   {
-    id: "custom-software",
-    title: "Phần mềm quản lý doanh nghiệp",
+    id: "codex-flow",
+    title: "Codex Flow — Tư vấn & Tối ưu quy trình",
+    shortName: "Codex Flow",
+    badge: "Khởi đầu mọi dự án",
     description:
-      "Thiết kế và triển khai phần mềm phù hợp với quy trình quản lý, dữ liệu và hoạt động vận hành của doanh nghiệp.",
-    icon: "code",
-    features: [
-      "Web application hiện đại",
-      "Mobile app (iOS/Android)",
-      "Quản lý dữ liệu và quy trình",
-      "Phân quyền người dùng",
-    ],
-  },
-  {
-    id: "web-solutions",
-    title: "Website và nền tảng số",
-    description:
-      "Xây dựng website giới thiệu, bán hàng, landing page và nền tảng web theo mục tiêu kinh doanh.",
-    icon: "users",
-    features: [
-      "Website doanh nghiệp",
-      "Landing page",
-      "Website bán hàng",
-      "Nền tảng web theo yêu cầu",
-    ],
-  },
-  {
-    id: "digital-operations",
-    title: "Hạ tầng số và Google Workspace",
-    description:
-      "Tư vấn và triển khai hosting, server, domain cùng Gmail theo tên miền công ty và các công cụ Google Workspace.",
+      "Khảo sát hiện trạng, vẽ lại và chuẩn hóa quy trình làm việc trước khi viết dòng code đầu tiên. Loại bỏ khâu thừa, dữ liệu rời rạc và điểm nghẽn vận hành.",
     icon: "refresh-cw",
     features: [
-      "Đăng ký hosting, server, domain",
-      "Cấu hình Gmail doanh nghiệp",
-      "Quản trị tài khoản và phân quyền",
-      "Hỗ trợ vận hành hạ tầng",
+      "Khảo sát & phỏng vấn nghiệp vụ tận nơi",
+      "Vẽ lại sơ đồ dòng chảy quy trình tối ưu",
+      "Chuẩn hóa biểu mẫu và luồng luân chuyển",
+      "Cam kết hiệu quả vận hành trước khi viết code",
     ],
   },
   {
-    id: "growth-and-training",
-    title: "Google Ads và đào tạo AI",
+    id: "codex-web",
+    title: "Codex Web — Nền tảng điều hành văn phòng",
+    shortName: "Codex Web",
+    badge: "Dữ liệu thống nhất",
     description:
-      "Tư vấn quảng cáo Google và tổ chức đào tạo AI cho doanh nghiệp, đơn vị hành chính sự nghiệp và cơ quan nhà nước.",
-    icon: "brain",
+      "Phần mềm quản trị và điều hành tập trung trên nền web cho văn phòng. Báo cáo số liệu thực tế, quản lý luồng tờ trình và phân quyền bảo mật nhiều tầng.",
+    icon: "code",
     features: [
-      "Thiết lập và tối ưu Google Ads",
-      "Theo dõi khách hàng tiềm năng",
-      "Đào tạo AI tại đơn vị",
-      "Chương trình theo nhu cầu thực tế",
+      "Dashboard số liệu điều hành thời gian thực",
+      "Quản lý luồng duyệt tờ trình & hồ sơ",
+      "Kiến trúc mở, tích hợp hệ thống hiện có",
+      "Bảo mật nhiều lớp, an toàn dữ liệu cá nhân",
     ],
   },
   {
-    id: "google-workspace",
-    title: "Google Workspace cho doanh nghiệp",
+    id: "codex-mobile",
+    title: "Codex Mobile — Tác nghiệp hiện trường",
+    shortName: "Codex Mobile",
+    badge: "Mọi lúc mọi nơi",
     description:
-      "Thiết lập Gmail theo tên miền công ty và các công cụ Google Workspace để doanh nghiệp làm việc chuyên nghiệp hơn.",
-    icon: "mail",
+      "Ứng dụng di động và tablet cho cán bộ hiện trường, nhà xưởng và lãnh đạo di chuyển. Ký duyệt nhanh, nhập liệu không giấy tờ, đồng bộ tức thời với Codex Web.",
+    icon: "users",
     features: [
-      "Gmail theo tên miền công ty",
-      "Google Drive và cộng tác",
-      "Quản trị tài khoản tập trung",
-      "Hỗ trợ cấu hình và chuyển đổi",
+      "Ký duyệt nhanh trên điện thoại & máy tính bảng",
+      "Nhập liệu hiện trường không cần giấy tờ",
+      "Giao diện nút lớn, tương phản cao ngoài trời",
+      "Hỗ trợ chế độ ngoại tuyến (Offline sync)",
     ],
   },
   {
-    id: "google-ads",
-    title: "Google Ads và phát triển leads",
+    id: "codex-care",
+    title: "Codex Care — Đồng hành & Đo lường hiệu quả",
+    shortName: "Codex Care",
+    badge: "Đồng hành sau bàn giao",
     description:
-      "Tư vấn và triển khai quảng cáo Google giúp cửa hàng, doanh nghiệp tiếp cận khách hàng tiềm năng và theo dõi hiệu quả.",
-    icon: "megaphone",
+      "Dịch vụ triển khai tận nơi, đào tạo cán bộ từng bước, hỗ trợ 24/7 và liên tục đo lường mức độ tiếp nhận cùng tỷ lệ hoàn vốn (ROI) sau khi bàn giao.",
+    icon: "heart-handshake",
     features: [
-      "Nghiên cứu từ khóa và nhóm khách hàng",
-      "Thiết lập chiến dịch quảng cáo",
-      "Theo dõi lượt liên hệ và leads",
-      "Báo cáo và tối ưu theo dữ liệu",
+      "Đào tạo cầm tay chỉ việc theo từng vai trò",
+      "Hỗ trợ kỹ thuật và cam kết bảo hành lâu dài",
+      "Đo lường thời gian tiết kiệm và mức độ dùng thật",
+      "Cập nhật chính sách & chuẩn công nghệ mới",
     ],
   },
 ];
 
-export const services = [
+/**
+ * 2 Phân khúc đối tượng mục tiêu: Doanh nghiệp tư nhân vs Cơ quan Nhà nước
+ */
+export const targetSegments = [
   {
-    id: "management-software",
-    title: "Phần mềm quản lý doanh nghiệp",
-    description:
-      "Thiết kế và triển khai phần mềm quản lý phù hợp với quy trình vận hành của từng doanh nghiệp.",
-    tech: ["Web app", "Database", "Dashboard", "Phân quyền"],
-    deliverables: ["Phân tích quy trình", "Phần mềm quản lý", "Dashboard", "Hỗ trợ triển khai"],
-    highlights: ["Số hóa quy trình", "Quản lý dữ liệu tập trung", "Phân quyền theo vai trò"],
+    id: "business",
+    tag: "Khối Doanh nghiệp tư nhân",
+    title: "Codex for Business",
+    targetAudience: "Chủ doanh nghiệp, CEO, Giám đốc vận hành (DN vừa và lớn)",
+    promise: "Vận hành gọn hơn, quyết định nhanh hơn, dựa trên số liệu thật.",
+    painPoints: [
+      "Vận hành phụ thuộc vào con người, báo cáo chậm trễ và thiếu tin cậy",
+      "Đã từng mua nhiều phần mềm đắt đỏ nhưng nhân viên ngại dùng, bỏ xó",
+      "Dữ liệu rời rạc giữa phòng kinh doanh, kế toán và kho vận",
+    ],
+    solution:
+      "Thiết kế lại quy trình cốt lõi, xây dựng phần mềm đúng theo cách doanh nghiệp làm việc, đảm bảo hoàn vốn đo được (ROI) và dữ liệu liên thông.",
+    keyValues: ["Quy trình rõ ràng", "Số liệu thật", "Hoàn vốn đo được"],
   },
   {
-    id: "website-development",
-    title: "Lập trình website",
-    description:
-      "Xây dựng website giới thiệu, website bán hàng, landing page và nền tảng web theo mục tiêu kinh doanh.",
-    tech: ["Responsive", "CMS", "SEO", "Analytics"],
-    deliverables: ["Website doanh nghiệp", "Landing page", "Website bán hàng", "Bàn giao quản trị"],
-    highlights: ["Hiển thị tốt trên mọi thiết bị", "Dễ quản trị nội dung", "Sẵn sàng đo lường hiệu quả"],
-  },
-  {
-    id: "hosting-infrastructure",
-    title: "Hosting, server và domain",
-    description:
-      "Tư vấn, đăng ký và hỗ trợ hosting, server, domain cho doanh nghiệp.",
-    tech: ["VPS", "Cloud", "SSL", "CDN"],
-    deliverables: ["Cấu hình server", "Quản lý domain", "SSL", "Hỗ trợ vận hành"],
-    highlights: ["Hạ tầng ổn định", "Tốc độ tải nhanh", "Bảo mật dữ liệu"],
-  },
-  {
-    id: "google-workspace",
-    title: "Google Workspace",
-    description:
-      "Thiết lập Gmail theo tên miền công ty và các công cụ Google Workspace.",
-    tech: ["Gmail", "Drive", "Meet", "Admin Console"],
-    deliverables: ["Cấu hình tên miền", "Tạo tài khoản", "Phân quyền", "Hỗ trợ chuyển đổi"],
-    highlights: ["Email chuyên nghiệp", "Lưu trữ không giới hạn", "Cộng tác real-time"],
-  },
-  {
-    id: "google-ads",
-    title: "Google Ads",
-    description:
-      "Tư vấn và triển khai quảng cáo Google giúp doanh nghiệp tiếp cận khách hàng tiềm năng.",
-    tech: ["Search Ads", "Display Ads", "Video Ads", "Shopping Ads"],
-    deliverables: ["Nghiên cứu từ khóa", "Thiết lập chiến dịch", "Theo dõi leads", "Báo cáo định kỳ"],
-    highlights: ["Tiếp cận khách hàng chính xác", "Theo dõi hiệu quả thực tế", "Tối ưu ngân sách"],
-  },
-  {
-    id: "tech-consulting",
-    title: "Tư vấn công nghệ",
-    description:
-      "Đánh giá hiện trạng, kiến trúc giải pháp, lựa chọn công nghệ, quy hoạch lộ trình triển khai.",
-    tech: ["Architecture", "Tech Stack", "Roadmap", "Estimation"],
-    deliverables: ["Kiến trúc hệ thống", "Tech stack", "Lộ trình triển khai", "Ước lượng ngân sách"],
-    highlights: ["Giảm rủi ro kỹ thuật", "Tối ưu chi phí", "Phù hợp quy mô"],
+    id: "government",
+    tag: "Khối Cơ quan Nhà nước",
+    title: "Codex for Government",
+    targetAudience: "Lãnh đạo các Sở, Ban, Ngành, UBND và Cán bộ chuyên trách CNTT khu vực công",
+    promise: "Chuyển đổi số đúng quy định, an toàn dữ liệu, phục vụ người dân tốt hơn.",
+    painPoints: [
+      "Áp lực thực hiện chỉ tiêu QĐ 749/QĐ-TTg, Đề án 06 và Nghị quyết 57-NQ/TW",
+      "Thủ tục đầu tư phức tạp, rủi ro sai quy định, lo ngại nhà thầu bỏ dở giữa chừng",
+      "Hệ thống chắp vá, khó tích hợp liên thông giữa các cơ quan, đơn vị",
+    ],
+    solution:
+      "Hồ sơ năng lực đầy đủ, chuẩn an toàn thông tin, am hiểu thể thức văn bản và quy trình đầu tư công, cam kết bảo hành và đồng hành dài hạn.",
+    keyValues: ["Tuân thủ tuyệt đối", "An toàn dữ liệu", "Phục vụ người dân"],
   },
 ];
 
+/**
+ * Phương pháp làm việc 4 bước độc quyền theo Brand Brief
+ */
 export const processSteps = [
   {
     step: "01",
-    title: "Tiếp nhận yêu cầu",
+    title: "Khảo sát hiện trạng",
     description:
-      "Lắng nghe bài toán, tìm hiểu quy trình vận hành và mục tiêu kinh doanh.",
-    deliverables: ["Brief dự án", "Danh sách yêu cầu", "Phạm vi ban đầu"],
+      "Lắng nghe, phỏng vấn trực tiếp từng vị trí nghiệp vụ. Quan sát thực tế để tìm ra chính xác các điểm nghẽn, lãng phí thời gian và rủi ro thất thoát.",
+    deliverables: ["Sơ đồ hiện trạng AS-IS", "Báo cáo điểm nghẽn vận hành", "Mục tiêu định lượng (KPI)"],
   },
   {
     step: "02",
-    title: "Phân tích và giải pháp",
+    title: "Tối ưu & Vẽ lại quy trình",
     description:
-      "Đánh giá độ phức tạp, đề xuất kiến trúc, công nghệ và ước lượng ngân sách.",
-    deliverables: ["Phân tích chi tiết", "Kiến trúc giải pháp", "Ước lượng thời gian & chi phí"],
+      "Cùng khách hàng tinh gọn dòng chảy công việc, loại bỏ các khâu thừa, chuẩn hóa mẫu biểu trước khi viết bất kỳ dòng code nào.",
+    deliverables: ["Sơ đồ quy trình TO-BE", "Chuẩn hóa luồng luân chuyển", "Đặc tả kiến trúc giải pháp"],
   },
   {
     step: "03",
-    title: "Thiết kế hệ thống",
+    title: "Số hóa trên Web & Di động",
     description:
-      "Thiết kế cơ sở dữ liệu, API, giao diện người dùng và quy hoạch lộ trình triển khai.",
-    deliverables: ["Kiến trúc hệ thống", "Tech stack", "Lộ trình triển khai", "Ước lượng ngân sách"],
+      "Xây dựng Codex Web cho văn phòng và Codex Mobile cho hiện trường trên cùng một nền tảng dữ liệu thống nhất, bảo mật và thân thiện.",
+    deliverables: ["Phần mềm Codex Web", "Ứng dụng Codex Mobile", "Kịch bản kiểm thử UAT"],
   },
   {
     step: "04",
-    title: "Thiết kế và phát triển",
+    title: "Đồng hành & Đo lường hiệu quả",
     description:
-      "Xây dựng giải pháp theo phương pháp Agile, review mã nguồn thường xuyên.",
-    deliverables: ["Mã nguồn", "Tài liệu kỹ thuật", "Kết quả kiểm thử", "Triển khai Staging"],
-  },
-  {
-    step: "05",
-    title: "Kiểm thử và hoàn thiện",
-    description:
-      "Thực hiện UAT, kiểm thử bảo mật, hiệu năng và khắc phục sự cố trước khi bàn giao.",
-    deliverables: ["Kết quả UAT", "Báo cáo kiểm thử", "Checklist bàn giao"],
-  },
-  {
-    step: "06",
-    title: "Triển khai và hỗ trợ",
-    description:
-      "Ra mắt sản phẩm, chuyển giao kiến thức, hỗ trợ ổn định và phát triển tính năng mới.",
-    deliverables: ["Sản phẩm hoàn chỉnh", "Tài liệu vận hành", "Hỗ trợ hypercare", "Kế hoạch phát triển tiếp"],
+      "Đào tạo tận nơi cho nhân viên, hỗ trợ vận hành liên tục cho đến khi hệ thống trở thành thói quen làm việc thực sự và mang lại kết quả đo được.",
+    deliverables: ["Bàn giao & Đào tạo chuyên sâu", "Báo cáo mức độ dùng thật", "Đồng hành Codex Care"],
   },
 ];
 
-export const problemsWeSolve = [
+/**
+ * 3 Ca điển hình (Case Studies) thực tế tại Việt Nam theo Brand Brief
+ */
+/**
+ * 3 Ca điển hình (Case Studies) thực tế tại Việt Nam theo Brand Brief & Art Direction
+ * Nguồn dữ liệu duy nhất cho trang chủ và các phân hệ minh chứng năng lực
+ */
+export const caseStudies = [
   {
-    id: "management-software",
-    title: "Phần mềm quản lý",
-    description:
-      "Hệ thống hỗ trợ quản lý dữ liệu, quy trình và hoạt động vận hành của doanh nghiệp.",
-    icon: "database",
+    id: "case-mot-cua",
+    segment: "Khối Cơ quan Nhà nước",
+    tabLabel: "Khối Cơ quan Nhà nước",
+    tabTitle: "Quản lý hồ sơ Một Cửa",
+    headlineUppercase: "QUẢN LÝ HỒ SƠ MỘT CỬA",
+    title: "Số hóa quy trình tiếp nhận & luân chuyển hồ sơ Một Cửa",
+    client: "UBND cấp Quận/Huyện & Sở chuyên môn",
+    deviceType: "Màn hình tiếp nhận công sở",
+    deviceBadge: "Máy trạm Một Cửa điện tử",
+    iconName: "landmark",
+    painPoint:
+      "Người dân phải chờ đợi lâu; cán bộ phải nhập liệu thủ công hai lần (ghi sổ giấy và gõ lại phần mềm); hồ sơ luân chuyển giữa các phòng ban dễ thất lạc; lãnh đạo khó kiểm soát hạn xử lý theo chỉ tiêu Đề án 06.",
+    solution:
+      "Codex Flow khảo sát chuẩn hóa quy trình tiếp nhận AS-IS ➔ TO-BE. Codex Web kết nối trực thông từ Bộ phận Một Cửa tới các phòng chuyên môn với dashboard cảnh báo trễ hạn SLA tự động.",
+    results: [
+      { metric: "65%", label: "Rút ngắn thời gian xử lý hồ sơ" },
+      { metric: "100%", label: "Hồ sơ không nhập lặp thủ công" },
+      { metric: "96%", label: "Người dân đánh giá hài lòng" },
+    ],
+    tags: ["Đề án 06", "Một Cửa điện tử", "Quy trình công vụ", "Codex Web"],
   },
   {
-    id: "web-platforms",
-    title: "Nền tảng web",
-    description:
-      "Xây dựng các nền tảng web phục vụ khách hàng, nhân viên hoặc hoạt động kinh doanh.",
-    icon: "globe",
+    id: "case-kiem-kho-mobile",
+    segment: "Khối Sản xuất & Bán lẻ",
+    tabLabel: "Khối Sản xuất & Bán lẻ",
+    tabTitle: "Kiểm kho & vật tư hiện trường",
+    headlineUppercase: "KIỂM KHO & VẬT TƯ HIỆN TRƯỜNG QUA TABLET",
+    title: "Kiểm kho và quản lý vật tư hiện trường qua thiết bị di động",
+    client: "Doanh nghiệp sản xuất & logistics (3 nhà xưởng, 12 kho)",
+    deviceType: "Tablet làm việc hiện trường",
+    deviceBadge: "Thiết bị di động ngoài trời",
+    iconName: "factory",
+    painPoint:
+      "Công nhân ghi chép vật tư ra vào bằng sổ tay trong kho bãi; cuối ngày mới gõ lại máy tính; số liệu tồn kho lệch 2–3 ngày so với thực tế; thất thoát vật tư hàng trăm triệu đồng mỗi quý.",
+    solution:
+      "Trang bị Codex Mobile trên máy tính bảng với giao diện nút lớn, quét mã vạch và hoạt động tốt ngoài trời ngay cả khi mất sóng. Dữ liệu tự động đồng bộ hai chiều với Codex Web văn phòng điều hành.",
+    results: [
+      { metric: "4 giờ", label: "Kiểm kê toàn bộ thay vì 3 ngày" },
+      { metric: "99.8%", label: "Độ chính xác tồn kho theo giờ" },
+      { metric: "-80%", label: "Giảm tỷ lệ thất thoát vật tư" },
+    ],
+    tags: ["Hiện trường", "Codex Mobile", "Kiểm kho thời gian thực", "Offline sync"],
   },
   {
-    id: "mobile-apps",
-    title: "Ứng dụng mobile",
-    description:
-      "Phát triển ứng dụng di động với trải nghiệm phù hợp với nhu cầu sử dụng thực tế.",
-    icon: "smartphone",
-  },
-  {
-    id: "process-digitization",
-    title: "Số hóa quy trình",
-    description:
-      "Chuyển đổi các quy trình thủ công thành quy trình số và kết nối dữ liệu giữa các bộ phận.",
-    icon: "workflow",
-  },
-  {
-    id: "system-integration",
-    title: "Hệ thống tích hợp",
-    description:
-      "Kết nối các hệ thống, dịch vụ và nguồn dữ liệu để hỗ trợ vận hành đồng bộ hơn.",
-    icon: "git-branch",
-  },
-  {
-    id: "custom-platforms",
-    title: "Nền tảng theo nhu cầu",
-    description:
-      "Phát triển giải pháp phần mềm chuyên biệt cho các bài toán đặc thù của từng ngành nghề.",
-    icon: "layers",
+    id: "case-ky-duyet-nhanh",
+    segment: "Vận hành Quản trị Nội bộ",
+    tabLabel: "Vận hành Quản trị Nội bộ",
+    tabTitle: "Ký duyệt tờ trình di động",
+    headlineUppercase: "RÚT NGẮN THỜI GIAN KÝ DUYỆT TỜ TRÌNH",
+    title: "Rút ngắn thời gian ký duyệt tờ trình từ 5 ngày xuống vài giờ",
+    client: "Tập đoàn dịch vụ đa chi nhánh (hơn 400 nhân sự)",
+    deviceType: "Điện thoại ký duyệt lãnh đạo",
+    deviceBadge: "Ký số SmartCA trên Smartphone",
+    iconName: "building-2",
+    painPoint:
+      "Mỗi tờ trình, đề xuất mua sắm phải qua 4 cấp ký duyệt giấy; khi lãnh đạo đi công tác quy trình bị 'đóng băng' 5–7 ngày; nhân viên tốn thời gian mang hồ sơ đi gõ cửa từng phòng.",
+    solution:
+      "Chuẩn hóa luồng phê duyệt tờ trình đa cấp bằng Codex Flow. Lãnh đạo nhận thông báo tức thời và ký duyệt 1 chạm trên điện thoại có phân quyền chặt chẽ và ghi vết nhật ký kiểm toán minh bạch.",
+    results: [
+      { metric: "< 3 giờ", label: "Thời gian duyệt trung bình" },
+      { metric: "0", label: "Hồ sơ bị tồn đọng thất lạc" },
+      { metric: "100%", label: "Lãnh đạo ký duyệt từ xa mọi nơi" },
+    ],
+    tags: ["Ký duyệt 1 chạm", "Codex Flow", "Phê duyệt tờ trình", "Chữ ký số"],
   },
 ];
 
-export const approach = [
+/**
+ * 4 Thông số sự thật thương hiệu (Brand Facts)
+ */
+export const aboutFacts = [
+  { label: "Thành lập", value: "2024 — TP. Cần Thơ" },
+  { label: "Dự án đã triển khai", value: "Hơn 12 dự án thực tế" },
+  { label: "Vùng phục vụ", value: "ĐBSCL & TP. HCM" },
+  { label: "Bảo hành cam kết", value: "Tối thiểu 24 tháng/dự án" },
+];
+
+/**
+ * Giá trị cốt lõi theo Brand Brief (5 giá trị hành động)
+ */
+export const coreValues = [
   {
-    title: "Tập trung vào bài toán thực tế",
-    description:
-      "Mỗi giải pháp bắt đầu từ nhu cầu và mục tiêu cụ thể của doanh nghiệp.",
+    icon: "network",
+    title: "Kết nối",
+    desc: "Không để bất kỳ dữ liệu, phòng ban hay hệ thống nào bị cô lập. Web cho văn phòng, app cho hiện trường, chung một dòng dữ liệu.",
   },
   {
-    title: "Linh hoạt theo nhu cầu",
-    description:
-      "Giải pháp có thể được điều chỉnh theo quy trình, quy mô và định hướng phát triển.",
+    icon: "compass",
+    title: "Thấu hiểu",
+    desc: "Lắng nghe và vẽ lại quy trình thực tế của khách hàng trước khi đề xuất bất kỳ giải pháp hay dòng code nào.",
   },
   {
-    title: "Chú trọng khả năng phát triển",
-    description:
-      "Kiến trúc và cách xây dựng hệ thống được định hướng để có thể tiếp tục mở rộng khi cần.",
+    icon: "shield-check",
+    title: "Minh bạch & Tin cậy",
+    desc: "Tiến độ, chi phí và rủi ro được nói rõ từ đầu. Bảo mật thông tin nghiêm ngặt và cam kết đồng hành dài hạn sau bàn giao.",
   },
   {
-    title: "Đồng hành trong quá trình phát triển",
-    description:
-      "Hỗ trợ từ giai đoạn trao đổi yêu cầu, xây dựng giải pháp đến triển khai và phát triển tiếp theo.",
+    icon: "book-open",
+    title: "Không ngừng học",
+    desc: "Như một codex — tích lũy tri thức và kinh nghiệm qua từng dự án để liên tục hoàn thiện và chia sẻ lại cho khách hàng.",
   },
 ];
 
+/**
+ * Tương thích ngược với các file import approach
+ */
+export const approach = coreValues.map((v) => ({
+  title: v.title,
+  description: v.desc,
+}));
+
+/**
+ * Định hướng kiến trúc kỹ thuật — Phục vụ đối tượng Giám đốc CNTT & Cán bộ chuyên trách
+ */
 export const technologyApproach = {
-  title: "Công nghệ phù hợp với từng bài toán",
+  title: "Một hệ thống, mọi thiết bị — Dữ liệu liên thông trên nền tảng mở",
   description:
-    "Tùy theo yêu cầu của sản phẩm, quy mô hệ thống và định hướng phát triển, giải pháp có thể được xây dựng với những công nghệ phù hợp.",
+    "Kiến trúc mở, bảo mật chuẩn doanh nghiệp, tối ưu hiển thị mượt mà trên cả trình duyệt máy tính lẫn thiết bị di động ngoài hiện trường.",
+  highlights: [
+    { label: "Kiến trúc", value: "Microservices & RESTful API mở" },
+    { label: "Cơ sở dữ liệu", value: "PostgreSQL tập trung, bảo mật đa lớp" },
+    { label: "Đa nền tảng", value: "Web (Next.js/React) & Mobile (React Native)" },
+    { label: "Hiện trường", value: "Offline sync & Quét mã vạch/QR" },
+  ],
   tech: [
     "Next.js",
     "React",
     "TypeScript",
+    "Tailwind CSS",
     "Node.js",
     "PostgreSQL",
     "React Native",
-    "Flutter",
-    "AWS",
     "Docker",
-    "Kubernetes",
+    "RESTful API",
   ],
 };
 
 export const footerLinks = {
   solutions: [
-    { label: "Phần mềm quản lý doanh nghiệp", href: "/#solutions" },
-    { label: "Website và nền tảng số", href: "/#solutions" },
-    { label: "Hạ tầng số & Google Workspace", href: "/#solutions" },
-    { label: "Google Ads & Đào tạo AI", href: "/#solutions" },
+    { label: "Codex Flow (Tư vấn quy trình)", href: "/#solutions" },
+    { label: "Codex Web (Quản trị văn phòng)", href: "/#solutions" },
+    { label: "Codex Mobile (Tác nghiệp hiện trường)", href: "/#solutions" },
+    { label: "Codex Care (Đồng hành sau bàn giao)", href: "/#solutions" },
+    { label: "Phân hệ nghiệp vụ (Số hóa quy trình)", href: "/#services" },
   ],
-  services: [
-    { label: "Phát triển phần mềm quản lý", href: "/#services" },
-    { label: "Lập trình website", href: "/#services" },
-    { label: "Hosting, Server & Domain", href: "/#services" },
-    { label: "Google Workspace", href: "/#services" },
-    { label: "Google Ads", href: "/#services" },
-    { label: "Tư vấn công nghệ", href: "/#services" },
+  segments: [
+    { label: "Codex for Business (Doanh nghiệp)", href: "/#segments" },
+    { label: "Codex for Government (Khối công)", href: "/#segments" },
+    { label: "Đề án 06 & Quyết định 749", href: "/#segments" },
+    { label: "Tối ưu hóa quy trình vận hành", href: "/#process" },
   ],
   company: [
-    { label: "Về chúng tôi", href: "/#about" },
-    { label: "Quy trình làm việc", href: "/#process" },
-    { label: "Bài toán hỗ trợ", href: "/#problems" },
-    { label: "Tuyển dụng", href: "/careers" },
-    { label: "Blog", href: "/blog" },
+    { label: "Về Synapse Codex", href: "/#about" },
+    { label: "Phương pháp 4 bước", href: "/#process" },
+    { label: "Ca điển hình thực tế", href: "/#case-studies" },
+    { label: "Đặt lịch tư vấn quy trình", href: "/#contact" },
   ],
   legal: [
-    { label: "Chính sách bảo mật", href: "/privacy" },
-    { label: "Điều khoản sử dụng", href: "/terms" },
-    { label: "Cookie Policy", href: "/cookies" },
+    { label: "Chính sách bảo mật dữ liệu", href: "/privacy" },
+    { label: "Cam kết an toàn thông tin", href: "/security" },
+    { label: "Điều khoản dịch vụ", href: "/terms" },
   ],
 };

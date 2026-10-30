@@ -1,89 +1,97 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { processSteps } from "@/lib/constants";
-import { Card } from "@/components/ui/Card";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { SectionBadge } from "@/components/ui/SectionBadge";
+
+const STEP_COLORS = [
+  { num: "bg-navy text-white", line: "border-petrol/30" },
+  { num: "bg-petrol text-white", line: "border-petrol/30" },
+  { num: "bg-teal-deep text-white", line: "border-teal-deep/30" },
+  { num: "bg-signal-teal text-white", line: "border-signal-teal/30" },
+];
 
 export function ProcessSection() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.12 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
-  };
-
   return (
-    <section
-      id="process"
-      className="section bg-surface-50 dark:bg-surface-950 relative"
-      aria-labelledby="process-heading"
-    >
-      <div className="container">
-        <div className="text-center max-w-3xl mx-auto mb-space-6xl">
-          <p className="text-body text-brand-600 dark:text-brand-400 font-medium mb-4 animate-in">
-            Quy trình làm việc
-          </p>
-          <h2 id="process-heading" className="text-display-md font-bold text-surface-950 dark:text-surface-50 mb-6 animate-in stagger-1 lg:whitespace-nowrap">
-            Các bước từ <span className="gradient-text">trao đổi đến triển khai</span>
+    <section id="process" className="py-24 bg-paper-white text-navy relative overflow-hidden scroll-mt-20">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-navy via-petrol to-signal-teal opacity-20" />
+
+      <div className="relative max-w-7xl mx-auto px-6">
+        {/* Header */}
+        <div className="max-w-3xl mb-16">
+          <SectionBadge>Phương pháp làm việc 4 giai đoạn</SectionBadge>
+
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight tracking-tight mb-5 font-heading vietnamese-heading-safe">
+            Quy trình trước,{" "}
+            <span className="text-petrol">phần mềm sau.</span>
           </h2>
-          <p className="text-body-lg text-surface-600 dark:text-surface-400 animate-in stagger-2">
-            Quy trình minh bạch, đảm bảo chất lượng. Khách hàng nắm được tiến trình từng bước.
+
+          <p className="text-base sm:text-lg text-slate-gray leading-relaxed font-normal">
+            Chúng tôi không đẩy việc qua lại giữa tư vấn nghiệp vụ và kỹ thuật. Một đội ngũ duy
+            nhất cùng bạn đi trọn vẹn 4 giai đoạn cho đến khi hệ thống thực sự tạo ra giá trị
+            đo lường được.
           </p>
         </div>
 
-        <motion.div
-          className="relative space-y-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          role="list"
-        >
-          {processSteps.map((step, _index) => (
-            <motion.article
-              key={step.step}
-              variants={itemVariants}
-              role="listitem"
-              className="relative"
-            >
-              <Card variant="hover" className="group">
-                <div className="p-6 lg:p-8">
-                  <div className="flex items-start gap-4">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-heading-lg font-semibold text-surface-900 dark:text-surface-100 mb-2">
-                        {step.title}
-                      </h3>
-                      <p className="text-body text-surface-600 dark:text-surface-400 mb-4">
-                        {step.description}
-                      </p>
-
-                      <div className="flex flex-wrap gap-2 mb-4" role="list" aria-label="Kết quả bàn giao">
-                        {step.deliverables.map((deliverable, i) => (
-                          <span
-                            key={i}
-                            className="px-3 py-1 text-body-sm font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 rounded-full border border-surface-200 dark:border-surface-700"
-                          >
-                            {deliverable}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+        {/* 4 Bước */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {processSteps.map((step, idx) => (
+            <div key={step.step} className="flex flex-col group">
+              <div className="h-full bg-white border border-slate-200 hover:border-petrol/40 rounded-2xl p-6 transition-all duration-300 hover:shadow-lg hover:shadow-petrol/5 flex flex-col justify-between">
+                <div>
+                  {/* Số thứ tự kiểu editorial */}
+                  <div className="mb-5">
+                    <span
+                      className={`inline-flex w-10 h-10 rounded-xl items-center justify-center text-sm font-black ${STEP_COLORS[idx].num}`}
+                    >
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                   </div>
-                </div>
-              </Card>
-            </motion.article>
-          ))}
-        </motion.div>
 
-        <div className="mt-space-6xl text-center animate-in">
-          <p className="text-body text-surface-600 dark:text-surface-400 mb-4">
-            Muốn hiểu rõ hơn về cách chúng tôi làm việc?
-          </p>
-          <a href="#contact" className="link font-medium">
-            Trao đổi trực tiếp để thảo luận
+                  <h3 className="text-base font-bold text-navy mb-2.5 font-heading leading-snug">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-gray leading-relaxed mb-5 font-normal">
+                    {step.description}
+                  </p>
+                </div>
+
+                {/* Bàn giao cụ thể */}
+                <div className={`pt-4 border-t ${STEP_COLORS[idx].line}`}>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                    Bàn giao cụ thể:
+                  </p>
+                  <ul className="space-y-1.5">
+                    {step.deliverables.map((d, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-signal-teal shrink-0 mt-0.5" />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* CTA banner */}
+        <div className="mt-14 p-6 sm:p-8 rounded-2xl bg-navy text-white flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div>
+            <h4 className="text-lg font-bold text-white font-heading">
+              Bạn muốn bắt đầu bằng buổi khảo sát hiện trạng tại đơn vị?
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              Chuyên gia Synapse Codex sẽ trực tiếp lắng nghe và phác thảo sơ đồ quy trình sơ bộ hoàn toàn miễn phí.
+            </p>
+          </div>
+
+          <a
+            href="#contact"
+            className="btn-cta px-6 py-3.5 shrink-0"
+          >
+            Đặt lịch tư vấn quy trình
+            <ArrowRight className="h-4 w-4" />
           </a>
         </div>
       </div>

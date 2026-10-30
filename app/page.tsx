@@ -5,6 +5,7 @@ import { SolutionsSection } from "@/components/sections/SolutionsSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { ProcessSection } from "@/components/sections/ProcessSection";
 import { ProblemsSection } from "@/components/sections/ProjectsSection";
+import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
@@ -15,9 +16,10 @@ export default function HomePage() {
       <main id="main-content" className="flex-1">
         <HeroSection />
         <SolutionsSection />
-        <ServicesSection />
         <ProcessSection />
+        <ServicesSection />
         <ProblemsSection />
+        <TestimonialsSection />
         <AboutSection />
         <ContactSection />
       </main>

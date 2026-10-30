@@ -1,10 +1,25 @@
 import type { Metadata, Viewport } from "next";
+import { Montserrat, Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
+
+const montserrat = Montserrat({
+  subsets: ["latin", "vietnamese"],
+  weight: ["700", "800"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-be-vietnam-pro",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F8FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#022451" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -14,21 +29,22 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://synapsecodex.vn"),
   title: {
-    default: "Synapse Codex — Giải pháp số cho doanh nghiệp và tổ chức",
+    default: "Synapse Codex — Kết nối tri thức, Vận hành thông minh",
     template: "%s | Synapse Codex",
   },
   description:
-    "Synapse Codex cung cấp phần mềm quản lý doanh nghiệp, website, hạ tầng số, Google Workspace, Google Ads và đào tạo AI.",
+    "Synapse Codex là đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.",
   keywords: [
-    "phát triển phần mềm",
-    "phần mềm quản lý doanh nghiệp",
-    "lập trình website",
-    "hosting server domain",
-    "Google Workspace",
-    "Gmail doanh nghiệp",
-    "Google Ads",
-    "đào tạo AI",
-    "Cần Thơ",
+    "chuyển đổi số",
+    "tối ưu quy trình",
+    "quy trình trước phần mềm sau",
+    "Codex Flow",
+    "Codex Web",
+    "Codex Mobile",
+    "Codex Care",
+    "phần mềm quản trị doanh nghiệp",
+    "chuyển đổi số cơ quan nhà nước",
+    "Đề án 06",
   ],
   authors: [{ name: "Synapse Codex" }],
   creator: "Synapse Codex",
@@ -43,23 +59,23 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     url: "https://synapsecodex.vn",
     siteName: "Synapse Codex",
-    title: "Synapse Codex — Giải pháp số cho doanh nghiệp và tổ chức",
+    title: "Synapse Codex — Kết nối tri thức, Vận hành thông minh",
     description:
-      "Synapse Codex cung cấp phần mềm quản lý doanh nghiệp, website, hạ tầng số, Google Workspace, Google Ads và đào tạo AI.",
+      "Đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.",
     images: [
       {
         url: "/images/og-image.svg",
         width: 1200,
         height: 630,
-        alt: "Synapse Codex - Đối tác công nghệ cho doanh nghiệp Việt Nam",
+        alt: "Synapse Codex — Đối tác chuyển đổi số bắt đầu từ quy trình",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Synapse Codex — Giải pháp số cho doanh nghiệp và tổ chức",
+    title: "Synapse Codex — Kết nối tri thức, Vận hành thông minh",
     description:
-      "Synapse Codex cung cấp phần mềm quản lý doanh nghiệp, website, hạ tầng số, Google Workspace, Google Ads và đào tạo AI.",
+      "Đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.",
     images: ["/images/og-image.svg"],
     creator: "@synapsecodex",
   },
@@ -75,9 +91,9 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/icons/synapse-icon.svg",
-    shortcut: "/icons/synapse-icon.svg",
-    apple: "/icons/synapse-icon.svg",
+    icon: "/icons/favicon.svg",
+    shortcut: "/icons/favicon.svg",
+    apple: "/icons/icon-192.svg",
   },
   manifest: "/site.webmanifest",
 };
@@ -86,12 +102,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className="scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className="min-h-screen flex flex-col">
+    <html
+      lang="vi"
+      className={`${beVietnamPro.variable} ${montserrat.variable}`}
+    >
+      <body className="min-h-screen flex flex-col font-sans bg-paper-white text-navy antialiased">
         {children}
       </body>
     </html>
