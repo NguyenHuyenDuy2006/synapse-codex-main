@@ -206,18 +206,10 @@ export default function ProjectsListPage() {
         </div>
 
         {/* Project Grid */}
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-slate-500">
-            <Loader2 className="h-7 w-7 animate-spin text-petrol mb-3" />
-            <p className="text-sm">Đang tải danh sách dự án...</p>
-          </div>
-        ) : projects.length === 0 ? (
-          <div className="text-center py-20 bg-white border border-dashed border-slate-300 rounded-2xl p-8">
-            <FolderKanban className="h-12 w-12 text-slate-400 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800 mb-1">Chưa có dự án nào</h3>
-            <p className="text-sm text-slate-500 mb-5 max-w-sm mx-auto">
-              Bắt đầu tạo dự án chuyển đổi số đầu tiên để theo dõi tiến độ công việc và bàn giao.
-            </p>
+        {projects.length === 0 ? (
+          <div className="text-center py-24 border border-dashed border-slate-800 rounded-2xl">
+            <FolderKanban className="h-12 w-12 text-slate-600 mx-auto mb-3" />
+            <p className="text-slate-400 mb-4">Chưa có dự án nào.</p>
             <button
               onClick={() => setIsModalOpen(true)}
               className="inline-flex items-center gap-2 rounded-lg bg-navy text-white px-4 py-2 text-sm font-semibold hover:bg-[#033575] transition shadow-xs"
