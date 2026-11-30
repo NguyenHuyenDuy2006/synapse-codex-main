@@ -1,5 +1,3 @@
-import React from "react";
-
 interface LogoProps {
   className?: string;
   variant?: "horizontal" | "icon";
@@ -8,13 +6,8 @@ interface LogoProps {
 }
 
 /**
- * Synapse Codex Logo Component — Bản Tinh Chỉnh (Refined Geometric Vector)
- * Chuẩn nhận diện Art Direction:
- * - Lớp 1: Khung viền chữ S kép hình học đối xứng (Dòng chảy quy trình)
- * - Lớp 2: Mạng thần kinh Synapse 7 nút trên lưới kim cương đối xứng chuẩn trục
- * - Lớp 3: Cuốn sách mở Codex đa tầng ở đáy nâng đỡ vững chãi
- * - Dáng tổng thể hình Khiên bảo vệ / Hoa sen cách điệu uy nghiêm
- * - Bảng màu chuẩn logo: Codex Navy (#022451) ➔ Petrol Blue (#046091) ➔ Signal Teal (#14A8AC)
+ * Logo Synapse Codex vẽ bằng SVG: chữ S kép, mạng 7 nút "synapse" và cuốn sách mở ở đáy.
+ * Màu: Navy #022451 → Petrol #046091 → Teal #14A8AC.
  */
 export function Logo({
   className = "",
@@ -36,7 +29,7 @@ export function Logo({
 
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      {/* ── Biểu tượng hình học tinh chỉnh chuẩn Art Direction ── */}
+      {/* Biểu tượng */}
       <svg
         className={`${iconSizes[size]} shrink-0 transition-transform duration-200 group-hover:scale-105`}
         viewBox="0 0 100 100"
@@ -63,7 +56,7 @@ export function Logo({
           </linearGradient>
         </defs>
 
-        {/* ── 1. Cuốn sách mở ở đáy (Codex Pages) ── */}
+        {/* Cuốn sách mở ở đáy */}
         <path
           d="M50 87 C38 84 27 79 19 72 L19 61 C27 68 38 72 50 72 C62 72 73 68 81 61 L81 72 C73 79 62 84 50 87 Z"
           stroke={isDarkBackground ? `url(#scGradDark_${size})` : `url(#scGradLight_${size})`}
@@ -81,7 +74,7 @@ export function Logo({
           opacity="0.8"
         />
 
-        {/* ── 2. Dòng chảy chữ S hình học kép (Geometric S-Ribbon) ── */}
+        {/* Chữ S kép */}
         <path
           d="M71 27 L50 16 L27 27 L27 45 L50 56"
           stroke={isDarkBackground ? `url(#scGradDark_${size})` : `url(#scGradLight_${size})`}
@@ -97,7 +90,7 @@ export function Logo({
           strokeLinejoin="round"
         />
 
-        {/* Viền ngoài tạo dáng Khiên bảo vệ / Hoa sen ── */}
+        {/* Viền ngoài */}
         <path
           d="M19 54 L19 32 L35 23"
           stroke={isDarkBackground ? "#14A8AC" : "#046091"}
@@ -113,7 +106,7 @@ export function Logo({
           strokeLinejoin="round"
         />
 
-        {/* ── 3. Mạng lưới thần kinh Synapse đối xứng chuẩn 60 độ ── */}
+        {/* Mạng nút synapse */}
         <g
           stroke={isDarkBackground ? "#38E1E5" : "#14A8AC"}
           strokeWidth="1.6"
@@ -148,7 +141,7 @@ export function Logo({
         <circle cx="50" cy="66" r="3.4" fill={isDarkBackground ? "#046091" : "#022451"} stroke="#14A8AC" strokeWidth="1.2" />
       </svg>
 
-      {/* ── Wordmark ngang (SYNAPSE CODEX) ── */}
+      {/* Chữ SYNAPSE CODEX */}
       {variant === "horizontal" && (
         <div className={`flex items-baseline tracking-tight font-heading ${textSizes[size]}`}>
           <span
@@ -164,6 +157,9 @@ export function Logo({
             }`}
           >
             Codex
+          </span>
+          <span className="ml-1.5 text-[10px] font-black px-1.5 py-0.5 rounded-md bg-signal-teal/15 text-signal-teal border border-signal-teal/30 tracking-wider uppercase font-mono">
+            AI
           </span>
         </div>
       )}

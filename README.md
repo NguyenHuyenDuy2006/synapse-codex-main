@@ -1,93 +1,147 @@
-# synapse-codex
+# Synapse Codex — Website giải pháp & đào tạo AI cho doanh nghiệp
 
+Đồ án 1 — Trường Đại học Kỹ thuật – Công nghệ Cần Thơ
+Sinh viên thực hiện: **Nguyễn Huyền Duy** — MSSV **CNTT2411086**
 
+Synapse Codex là website giới thiệu một công ty (giả định) chuyên tư vấn giải pháp AI và đào tạo AI cho doanh nghiệp. Website gồm trang giới thiệu cho khách hàng, khu vực tài khoản cho khách đã đăng ký và trang quản trị cho nhân viên.
 
-## Getting started
+## Chức năng
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Khách truy cập**
+- Xem dịch vụ (lấy từ CSDL), khóa đào tạo kèm giáo trình từng buổi, dự án tiêu biểu, bài viết kiến thức.
+- Bảng tính ROI: nhập quy mô nhân sự, lương, số giờ việc lặp lại → ước tính tiền tiết kiệm, ROI năm đầu và thời gian hoàn vốn; bấm một nút để chuyển số liệu sang form liên hệ.
+- Gửi yêu cầu tư vấn giải pháp hoặc đăng ký khóa học (kiểm tra họ tên, số điện thoại Việt Nam, email ở cả frontend và backend).
+- Trợ lý trả lời tự động theo từ khóa (dịch vụ, khóa học, chi phí, liên hệ).
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Khách có tài khoản** (`role = user`)
+- Đăng ký, đăng nhập, đăng xuất.
+- Form liên hệ tự điền họ tên, email.
+- Trang **Yêu cầu của tôi** (`/tai-khoan`): xem trạng thái các yêu cầu đã gửi.
 
-## Add your files
+**Quản trị viên** (`role = admin`)
+- **Tư vấn & Học viên**: tìm kiếm, lọc theo loại và trạng thái, đổi trạng thái (Mới → Đã liên hệ → Hoàn thành), xóa, xuất CSV, in phiếu.
+- **Dịch vụ AI**: thêm, sửa, xóa dịch vụ hiển thị trên trang chủ (icon, mô tả, vấn đề khách hàng, hiệu quả, danh sách tính năng).
+- **Dự án & Quy trình**: tạo, xóa dự án; bảng Kanban phân công task, sửa task, cập nhật tiến độ, thống kê tiến độ từng thành viên.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+Luồng trạng thái task trên Kanban:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/lex-codex/landing-pages/synapse-codex.git
-git branch -M main
-git push -uf origin main
+Chờ xử lý → Đã giao → Đang làm → Chờ duyệt → Hoàn thành
+                         ↑            │
+                         └─ Cần sửa ←─┘ (duyệt không đạt)
 ```
 
-## Integrate with your tools
+## Công nghệ
 
-* [Set up project integrations](https://gitlab.com/lex-codex/landing-pages/synapse-codex/-/settings/integrations)
+| Phần | Công nghệ |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 3, lucide-react |
+| Backend | PHP 8 (PDO, prepared statements), chạy trên Apache của XAMPP |
+| CSDL | MariaDB / MySQL (InnoDB, utf8mb4, có khóa ngoại) |
+| Công cụ | pnpm, ESLint 10 (flat config), Prettier |
 
-## Collaborate with your team
+## Cấu trúc thư mục
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+app/                  Các trang Next.js
+  page.tsx            Trang chủ (ghép các section)
+  login/, register/   Đăng nhập, đăng ký
+  tai-khoan/          Yêu cầu của tôi (cần đăng nhập)
+  admin/              Trang quản trị (layout.tsx chặn người không phải admin)
+components/
+  layout/             Header, Footer, AdminNav
+  sections/           Các section của trang chủ
+  ui/                 Logo, nút, chatbot...
+lib/
+  api.ts              Hàm gọi API PHP (gửi kèm cookie phiên)
+  auth.ts             Lấy người dùng hiện tại từ session, đăng xuất
+  constants.ts        Nội dung tĩnh: khóa học, bài viết, thông tin liên hệ
+  serviceIcons.tsx    Danh sách icon dịch vụ dùng chung admin / trang chủ
+backend/              API PHP, mỗi file một endpoint
+  config.php          Kết nối CSDL, CORS, session, hàm kiểm tra quyền
+auth_db.sql           Tạo toàn bộ CSDL kèm dữ liệu mẫu
+migration.sql         Nâng cấp CSDL phiên bản cũ mà không mất dữ liệu
+```
 
-## Test and Deploy
+## Cài đặt và chạy
 
-Use the built-in continuous integration in GitLab.
+Yêu cầu: XAMPP (Apache + MySQL/MariaDB 10.4 trở lên), Node.js 20 trở lên, pnpm (`npm i -g pnpm`).
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+1. **Đặt mã nguồn** vào thư mục `htdocs` của XAMPP, ví dụ `D:\xampp\htdocs\synapse-codex-main`.
+2. **Bật Apache và MySQL** trong XAMPP Control Panel.
+3. **Tạo CSDL**: mở http://localhost/phpmyadmin → tạo database `auth_db` (collation `utf8mb4_general_ci`) → tab *Import* → chọn file `auth_db.sql`.
+   - Đã có dữ liệu cũ và muốn giữ lại thì import `migration.sql` thay vì `auth_db.sql`.
+4. **Cấu hình frontend**: sao chép `.env.example` thành `.env.local`. Nếu thư mục dự án không tên `synapse-codex-main`, sửa `NEXT_PUBLIC_API_URL` cho đúng.
+5. **Chạy frontend**:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
+   Mở http://localhost:3000 (dùng đúng `localhost`, không dùng `127.0.0.1`, để trình duyệt gửi cookie đăng nhập tới backend).
 
-***
+Nếu MySQL có mật khẩu hoặc tên CSDL khác, sửa hằng số trong `backend/config.php`. Nếu frontend chạy ở cổng khác 3000, thêm địa chỉ đó vào `ALLOWED_ORIGINS` trong cùng file.
 
-# Editing this README
+### Tài khoản demo
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+| Vai trò | Tên đăng nhập | Mật khẩu |
+|---|---|---|
+| Quản trị viên | `admin` | `Admin@123` |
+| Khách hàng | `demo` | `Demo@123` |
 
-## Suggestions for a good README
+### Lệnh khác
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+pnpm build        # build bản production
+pnpm lint         # kiểm tra code bằng ESLint
+pnpm type-check   # kiểm tra kiểu TypeScript
+pnpm format       # định dạng code bằng Prettier
+```
 
-## Name
-Choose a self-explaining name for your project.
+## Cơ sở dữ liệu
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+| Bảng | Nội dung | Liên kết |
+|---|---|---|
+| `users` | Tài khoản, mật khẩu băm, vai trò `admin`/`user` | |
+| `services` | Dịch vụ hiển thị trên trang chủ | |
+| `consultations` | Yêu cầu tư vấn / đăng ký khóa học | `user_id` → `users.id` (SET NULL) |
+| `projects` | Dự án nội bộ | |
+| `subscribers` | Email đăng ký nhận Ebook | |
+| `tasks` | Công việc trong dự án | `project_id` → `projects.id` (CASCADE), `assigned_to` → `users.id` (CASCADE) |
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## API
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Tất cả trả về JSON dạng `{ "status": true/false, "message": "...", ... }`. Request POST gửi body JSON.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+| Endpoint | Method | Quyền | Chức năng |
+|---|---|---|---|
+| `login.php` | POST | Công khai | Đăng nhập, tạo session |
+| `register.php` | POST | Công khai | Đăng ký tài khoản `user` |
+| `logout.php` | POST | Công khai | Hủy session |
+| `me.php` | GET | Công khai | Người dùng hiện tại (`user: null` nếu chưa đăng nhập) |
+| `read.php` | GET | Công khai | Danh sách dịch vụ |
+| `submit_consultation.php` | POST | Công khai | Gửi yêu cầu tư vấn |
+| `subscribe.php` | POST | Công khai | Đăng ký email nhận Ebook |
+| `my_consultations.php` | GET | Đã đăng nhập | Yêu cầu của chính mình |
+| `create_service.php`, `update_service.php`, `delete_service.php` | POST | Admin | Quản lý dịch vụ |
+| `get_consultations.php` | GET | Admin | Toàn bộ yêu cầu |
+| `update_consultation.php`, `delete_consultation.php` | POST | Admin | Đổi trạng thái, xóa yêu cầu |
+| `seed_data.php` | POST | Admin | Nạp lại yêu cầu mẫu khi bảng trống |
+| `get_projects.php` | GET | Admin | Dự án kèm số task, thành viên |
+| `create_project.php`, `delete_project.php` | POST | Admin | Tạo, xóa dự án |
+| `get_tasks.php?project_id=` | GET | Admin | Thông tin dự án và task |
+| `create_task.php`, `update_task.php`, `delete_task.php` | POST | Admin | Quản lý task |
+| `get_users.php` | GET | Admin | Danh sách thành viên để phân công |
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Bảo mật đã áp dụng
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- Mật khẩu băm bằng `password_hash()` / `password_verify()`, không lưu mật khẩu dạng chữ thường.
+- Đăng nhập bằng **session PHP**, cookie `HttpOnly` + `SameSite=Lax`, tạo lại session id sau khi đăng nhập (chống session fixation). Frontend không lưu thông tin đăng nhập trong `localStorage`.
+- Mọi API quản trị gọi `require_admin()` ở phía server; trang `/admin/*` chỉ là lớp chặn giao diện, không phải lớp bảo vệ chính.
+- CORS chỉ cho phép các origin trong `ALLOWED_ORIGINS` (không dùng `*` vì có gửi cookie).
+- Truy vấn dùng prepared statement (chống SQL injection); dữ liệu vào được kiểm tra độ dài, định dạng email, số điện thoại, giá trị enum.
+- Lỗi CSDL chỉ ghi vào log của server, client nhận thông báo chung.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Ghi chú
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- Nội dung công ty, khách hàng, số liệu và phản hồi trên trang chủ là dữ liệu minh họa cho đồ án.
+- Trợ lý chat trả lời theo từ khóa, chưa kết nối mô hình AI thật.

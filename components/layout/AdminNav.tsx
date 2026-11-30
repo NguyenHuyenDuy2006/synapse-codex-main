@@ -1,26 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   FolderKanban,
   Settings,
   ArrowLeft,
   ShieldCheck,
+  Users,
+  LogOut,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { logout, useCurrentUser } from "@/lib/auth";
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return parts.slice(-2).map((p) => p[0]).join("").toUpperCase();
+}
 
 export function AdminNav() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useCurrentUser();
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+  };
 
   const isProjects = pathname.startsWith("/admin/projects");
   const isServices = pathname.startsWith("/admin/services");
+  const isConsultations = pathname.startsWith("/admin/consultations");
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Left: Brand + Nav tabs */}
+          {/* Logo và các tab quản trị */}
           <div className="flex items-center gap-6 lg:gap-8">
             <Link
               href="/"
@@ -34,18 +50,18 @@ export function AdminNav() {
               </span>
             </Link>
 
-            {/* Desktop Tabs */}
+            {/* Tab điều hướng */}
             <nav className="flex items-center gap-1">
               <Link
-                href="/admin/projects"
+                href="/admin/consultations"
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition ${
-                  isProjects
+                  isConsultations
                     ? "bg-slate-100 text-navy font-semibold shadow-2xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >
-                <FolderKanban className={`h-4 w-4 ${isProjects ? "text-petrol" : "text-slate-400"}`} />
-                Dự án & Quy trình
+                <Users className={`h-4 w-4 ${isConsultations ? "text-petrol" : "text-slate-400"}`} />
+                Tư vấn & Học viên
               </Link>
 
               <Link
@@ -57,12 +73,24 @@ export function AdminNav() {
                 }`}
               >
                 <Settings className={`h-4 w-4 ${isServices ? "text-petrol" : "text-slate-400"}`} />
-                Phân hệ & Dịch vụ
+                Dịch vụ AI
+              </Link>
+
+              <Link
+                href="/admin/projects"
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition ${
+                  isProjects
+                    ? "bg-slate-100 text-navy font-semibold shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                <FolderKanban className={`h-4 w-4 ${isProjects ? "text-petrol" : "text-slate-400"}`} />
+                Dự án & Quy trình
               </Link>
             </nav>
           </div>
 
-          {/* Right: Back to Website & User profile */}
+          {/* Về website và thông tin người đăng nhập */}
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -74,12 +102,19 @@ export function AdminNav() {
 
             <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200">
               <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                AD
+                {initials(user?.full_name ?? "Admin")}
               </div>
               <div className="hidden sm:block text-left">
-                <p className="text-xs font-bold text-slate-900 leading-tight">Admin System</p>
+                <p className="text-xs font-bold text-slate-900 leading-tight">{user?.full_name ?? "Admin"}</p>
                 <p className="text-[11px] text-slate-500">Quản trị viên</p>
               </div>
+              <button
+                onClick={handleLogout}
+                title="Đăng xuất"
+                className="ml-1 rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>

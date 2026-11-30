@@ -8,13 +8,7 @@ interface SectionBadgeProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 
-/**
- * SectionBadge — Component nhãn tiêu đề section chuẩn nhận diện Synapse Codex
- * Theo Brand Brief & Art Direction:
- * - Viền bo tròn nhẹ, chữ in hoa nhỏ (text-xs uppercase tracking-wider font-bold)
- * - Tín hiệu chấm tròn (Signal Teal / Teal Deep) đại diện cho xung thần kinh "Synapse Node"
- * - Khoảng cách an toàn cho dấu tiếng Việt
- */
+/** Nhãn nhỏ phía trên tiêu đề mỗi section (chữ in hoa, chấm tròn màu teal). */
 export function SectionBadge({
   children,
   variant = "petrol",

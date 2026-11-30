@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
+import { ChatbotWidget } from "@/components/ui/ChatbotWidget";
 
 const montserrat = Montserrat({
   subsets: ["latin", "vietnamese"],
@@ -29,22 +30,20 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://synapsecodex.vn"),
   title: {
-    default: "Synapse Codex — Kết nối tri thức, Vận hành thông minh",
-    template: "%s | Synapse Codex",
+    default: "Synapse Codex — Giải pháp AI Doanh nghiệp & Đào tạo Trí tuệ Nhân tạo",
+    template: "%s | Synapse Codex AI",
   },
   description:
-    "Synapse Codex là đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.",
+    "Đơn vị tiên phong cung cấp giải pháp AI thực chiến cho doanh nghiệp: AI Chatbot CSKH 24/7, AI Agentic Automation, Enterprise RAG tra cứu tri thức và các khóa đào tạo nhân sự AI.",
   keywords: [
-    "chuyển đổi số",
-    "tối ưu quy trình",
-    "quy trình trước phần mềm sau",
-    "Codex Flow",
-    "Codex Web",
-    "Codex Mobile",
-    "Codex Care",
-    "phần mềm quản trị doanh nghiệp",
-    "chuyển đổi số cơ quan nhà nước",
-    "Đề án 06",
+    "AI Doanh nghiệp",
+    "giải pháp AI",
+    "đào tạo AI",
+    "AI Chatbot",
+    "Prompt Engineering",
+    "AI Agent",
+    "Enterprise RAG",
+    "Synapse Codex",
   ],
   authors: [{ name: "Synapse Codex" }],
   creator: "Synapse Codex",
@@ -58,37 +57,18 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     url: "https://synapsecodex.vn",
-    siteName: "Synapse Codex",
-    title: "Synapse Codex — Kết nối tri thức, Vận hành thông minh",
+    siteName: "Synapse Codex AI",
+    title: "Synapse Codex — Giải pháp AI Doanh nghiệp & Đào tạo Trí tuệ Nhân tạo",
     description:
-      "Đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.",
+      "Tối ưu vận hành và nhân 3-5x năng suất doanh nghiệp với hệ sinh thái AI toàn diện: AI Chatbot 24/7, Tự động hóa quy trình, Trợ lý tri thức nội bộ và Đào tạo AI.",
     images: [
       {
         url: "/images/og-image.svg",
         width: 1200,
         height: 630,
-        alt: "Synapse Codex — Đối tác chuyển đổi số bắt đầu từ quy trình",
+        alt: "Synapse Codex AI Solutions & Training",
       },
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Synapse Codex — Kết nối tri thức, Vận hành thông minh",
-    description:
-      "Đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm. Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.",
-    images: ["/images/og-image.svg"],
-    creator: "@synapsecodex",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
   icons: {
     icon: "/icons/favicon.svg",
@@ -108,6 +88,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col font-sans bg-paper-white text-navy antialiased">
         {children}
+        <ChatbotWidget />
       </body>
     </html>
   );

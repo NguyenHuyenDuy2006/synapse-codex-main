@@ -8,10 +8,9 @@ import {
   X,
   Loader2,
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   Calendar,
   Trash2,
+  Pencil,
   AlertCircle,
   CheckCircle2,
   Clock,
@@ -20,11 +19,13 @@ import {
   Flame,
   SearchCheck,
   XCircle,
+  Inbox,
+  BarChart3,
 } from "lucide-react";
 import { AdminNav } from "@/components/layout/AdminNav";
+import { api, errorMessage } from "@/lib/api";
 
-// ─── Types ────────────────────────────────────────────────────
-type TaskStatus = "task" | "assign" | "doing" | "done" | "review" | "error";
+type TaskStatus = "task" | "assign" | "doing" | "review" | "error" | "done";
 
 interface TaskItem {
   id: number;
@@ -32,379 +33,215 @@ interface TaskItem {
   assigned_to: number;
   assignee_name: string;
   title: string;
-  description: string;
+  description: string | null;
   status: TaskStatus;
-  due_date: string;
+  progress: number;
+  due_date: string | null;
 }
 
-interface UserItem {
+interface Project {
+  id: number;
+  name: string;
+  description: string | null;
+}
+
+interface Member {
   id: number;
   username: string;
+  full_name: string;
 }
 
-// ─── Column Config ─────────────────────────────────────────────
-const COLUMN_ORDER: TaskStatus[] = [
-  "task",
-  "assign",
-  "doing",
-  "done",
-  "review",
-  "error",
-];
-
+// Luồng làm việc: Chờ xử lý → Đã giao → Đang làm → Chờ duyệt → Hoàn thành.
+// Ở bước Chờ duyệt, task không đạt chuyển sang "Cần sửa", sửa xong quay lại "Đang làm".
 const COLUMNS: {
   key: TaskStatus;
   label: string;
-  sublabel: string;
   icon: React.ReactNode;
   headerBg: string;
   headerText: string;
-  countBg: string;
-  countText: string;
   topBar: string;
-  emptyText: string;
+  badge: string;
 }[] = [
-  {
-    key: "task",
-    label: "Task",
-    sublabel: "Chờ xử lý",
-    icon: <ListTodo className="h-4 w-4" />,
-    headerBg: "bg-gray-100",
-    headerText: "text-gray-700",
-    countBg: "bg-gray-200",
-    countText: "text-gray-600",
-    topBar: "bg-gray-400",
-    emptyText: "Chưa có task nào",
-  },
-  {
-    key: "assign",
-    label: "Assigned",
-    sublabel: "Đã giao việc",
-    icon: <UserCircle2 className="h-4 w-4" />,
-    headerBg: "bg-blue-50",
-    headerText: "text-blue-700",
-    countBg: "bg-blue-100",
-    countText: "text-blue-600",
-    topBar: "bg-blue-400",
-    emptyText: "Chưa có task được giao",
-  },
-  {
-    key: "doing",
-    label: "In Progress",
-    sublabel: "Đang làm",
-    icon: <Flame className="h-4 w-4" />,
-    headerBg: "bg-orange-50",
-    headerText: "text-orange-700",
-    countBg: "bg-orange-100",
-    countText: "text-orange-600",
-    topBar: "bg-orange-400",
-    emptyText: "Không có task đang chạy",
-  },
-  {
-    key: "done",
-    label: "Done",
-    sublabel: "Hoàn thành",
-    icon: <CheckCircle2 className="h-4 w-4" />,
-    headerBg: "bg-green-50",
-    headerText: "text-green-700",
-    countBg: "bg-green-100",
-    countText: "text-green-700",
-    topBar: "bg-green-500",
-    emptyText: "Chưa có task hoàn thành",
-  },
-  {
-    key: "review",
-    label: "Review",
-    sublabel: "Đang kiểm tra",
-    icon: <SearchCheck className="h-4 w-4" />,
-    headerBg: "bg-purple-50",
-    headerText: "text-purple-700",
-    countBg: "bg-purple-100",
-    countText: "text-purple-600",
-    topBar: "bg-purple-400",
-    emptyText: "Không có task cần review",
-  },
-  {
-    key: "error",
-    label: "Error",
-    sublabel: "Cần sửa lại",
-    icon: <XCircle className="h-4 w-4" />,
-    headerBg: "bg-red-50",
-    headerText: "text-red-700",
-    countBg: "bg-red-100",
-    countText: "text-red-600",
-    topBar: "bg-red-500",
-    emptyText: "Không có lỗi nào",
-  },
+  { key: "task", label: "Chờ xử lý", icon: <ListTodo className="h-4 w-4" />, headerBg: "bg-gray-100", headerText: "text-gray-700", topBar: "bg-gray-400", badge: "bg-gray-200 text-gray-600" },
+  { key: "assign", label: "Đã giao", icon: <UserCircle2 className="h-4 w-4" />, headerBg: "bg-blue-50", headerText: "text-blue-700", topBar: "bg-blue-400", badge: "bg-blue-100 text-blue-600" },
+  { key: "doing", label: "Đang làm", icon: <Flame className="h-4 w-4" />, headerBg: "bg-orange-50", headerText: "text-orange-700", topBar: "bg-orange-400", badge: "bg-orange-100 text-orange-600" },
+  { key: "review", label: "Chờ duyệt", icon: <SearchCheck className="h-4 w-4" />, headerBg: "bg-purple-50", headerText: "text-purple-700", topBar: "bg-purple-400", badge: "bg-purple-100 text-purple-600" },
+  { key: "error", label: "Cần sửa", icon: <XCircle className="h-4 w-4" />, headerBg: "bg-red-50", headerText: "text-red-700", topBar: "bg-red-500", badge: "bg-red-100 text-red-600" },
+  { key: "done", label: "Hoàn thành", icon: <CheckCircle2 className="h-4 w-4" />, headerBg: "bg-green-50", headerText: "text-green-700", topBar: "bg-green-500", badge: "bg-green-100 text-green-700" },
 ];
 
-// ─── Status Badge (dùng trong card) ───────────────────────────
-const STATUS_BADGE: Record<TaskStatus, { label: string; cls: string }> = {
-  task:    { label: "Todo",       cls: "bg-gray-100 text-gray-600 border-gray-200" },
-  assign:  { label: "Assigned",   cls: "bg-blue-100 text-blue-700 border-blue-200" },
-  doing:   { label: "In Progress",cls: "bg-orange-100 text-orange-700 border-orange-200" },
-  done:    { label: "Done",       cls: "bg-green-100 text-green-700 border-green-200" },
-  review:  { label: "Review",     cls: "bg-purple-100 text-purple-700 border-purple-200" },
-  error:   { label: "Error",      cls: "bg-red-100 text-red-700 border-red-200" },
+/** Các bước chuyển hợp lệ từ mỗi trạng thái (nút hiển thị trên thẻ task). */
+const TRANSITIONS: Record<TaskStatus, { to: TaskStatus; label: string; primary?: boolean; danger?: boolean }[]> = {
+  task: [{ to: "assign", label: "Giao việc", primary: true }],
+  assign: [
+    { to: "task", label: "Hoãn" },
+    { to: "doing", label: "Bắt đầu", primary: true },
+  ],
+  doing: [
+    { to: "assign", label: "Tạm dừng" },
+    { to: "review", label: "Gửi duyệt", primary: true },
+  ],
+  review: [
+    { to: "error", label: "Không đạt", danger: true },
+    { to: "done", label: "Duyệt", primary: true },
+  ],
+  error: [{ to: "doing", label: "Sửa lại", primary: true }],
+  done: [{ to: "review", label: "Mở lại" }],
 };
 
-// Avatar màu phong phú hơn theo thành viên
-const AVATAR_COLORS = [
-  "bg-indigo-500",
-  "bg-rose-500",
-  "bg-teal-500",
-  "bg-amber-500",
-  "bg-violet-500",
-  "bg-cyan-500",
-];
+const AVATAR_COLORS = ["bg-indigo-500", "bg-rose-500", "bg-teal-500", "bg-amber-500", "bg-violet-500", "bg-cyan-500"];
 
-// ─── Mock Data ────────────────────────────────────────────────
-const MOCK_USERS: UserItem[] = [
-  { id: 1, username: "Nguyễn Huyền Duy" },
-  { id: 2, username: "Lý Giỏi" },
-];
+const EMPTY_FORM = { title: "", description: "", assigned_to: "", due_date: "", progress: 0 };
 
-const MOCK_TASKS: TaskItem[] = [
-  {
-    id: 1,
-    project_id: 1,
-    assigned_to: 1,
-    assignee_name: "Nguyễn Huyền Duy",
-    title: "Xây dựng giao diện Kanban Board",
-    description: "Tạo layout 6 cột, task card, modal tạo task và nút chuyển trạng thái",
-    status: "doing",
-    due_date: "2026-09-20",
-  },
-  {
-    id: 2,
-    project_id: 1,
-    assigned_to: 2,
-    assignee_name: "Lý Giỏi",
-    title: "Thiết kế Database & API Tasks",
-    description: "Tạo bảng projects, tasks và viết các endpoint PHP kết nối MySQL",
-    status: "assign",
-    due_date: "2026-09-22",
-  },
-  {
-    id: 3,
-    project_id: 1,
-    assigned_to: 1,
-    assignee_name: "Nguyễn Huyền Duy",
-    title: "Thiết kế Header & Footer",
-    description: "Responsive navigation, footer với thông tin liên hệ",
-    status: "done",
-    due_date: "2026-09-15",
-  },
-  {
-    id: 4,
-    project_id: 1,
-    assigned_to: 2,
-    assignee_name: "Lý Giỏi",
-    title: "API login.php & register.php",
-    description: "Authentication với bcrypt password hashing và CORS headers",
-    status: "done",
-    due_date: "2026-09-14",
-  },
-  {
-    id: 5,
-    project_id: 1,
-    assigned_to: 1,
-    assignee_name: "Nguyễn Huyền Duy",
-    title: "Trang Admin Quản lý Dịch vụ",
-    description: "CRUD dịch vụ với modal thêm/sửa/xóa, toast notification",
-    status: "review",
-    due_date: "2026-09-18",
-  },
-  {
-    id: 6,
-    project_id: 1,
-    assigned_to: 2,
-    assignee_name: "Lý Giỏi",
-    title: "API read.php trả dữ liệu dịch vụ",
-    description: "Trả về JSON, hỗ trợ features dạng text và JSON array",
-    status: "done",
-    due_date: "2026-09-16",
-  },
-  {
-    id: 7,
-    project_id: 1,
-    assigned_to: 1,
-    assignee_name: "Nguyễn Huyền Duy",
-    title: "Hero Section & Animations",
-    description: "Banner chính với Framer Motion animations, CTA buttons",
-    status: "task",
-    due_date: "2026-09-25",
-  },
-];
-
-// ─── Helpers ──────────────────────────────────────────────────
 function getInitials(name: string): string {
-  const parts = name.trim().split(" ");
+  const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0][0].toUpperCase();
   return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function formatDate(dateStr: string): string {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  return `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth() + 1)
-    .toString()
-    .padStart(2, "0")}/${d.getFullYear()}`;
+  const [y, m, d] = dateStr.split("-");
+  return `${d}/${m}/${y}`;
 }
 
-// ─── Main Component ───────────────────────────────────────────
+function isOverdue(task: TaskItem): boolean {
+  if (!task.due_date || task.status === "done") return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return task.due_date < today;
+}
+
 export default function KanbanBoardPage() {
   const params = useParams();
-  const projectId = Number(params?.id ?? 1);
+  const projectId = Number(params?.id);
 
+  const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [users, setUsers] = useState<UserItem[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [toast, setToast] = useState("");
+
+  // Modal dùng chung cho tạo mới và chỉnh sửa
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    assigned_to: "",
-    due_date: "",
-  });
 
-  const projectName = "Xây dựng Website Synapse Codex";
-
-  // ─── Fetch Data ───────────────────────────────────────────
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [resTasks, resUsers] = await Promise.all([
-          fetch(`http://localhost/synapse-codex-main/backend/get_tasks.php?project_id=${projectId}`),
-          fetch(`http://localhost/synapse-codex-main/backend/get_users.php`),
-        ]);
-        const dataTasks = await resTasks.json();
-        const dataUsers = await resUsers.json();
-
-        setTasks(
-          dataTasks?.status && Array.isArray(dataTasks.data)
-            ? dataTasks.data
-            : MOCK_TASKS.filter((t) => t.project_id === projectId)
-        );
-        setUsers(
-          dataUsers?.status && Array.isArray(dataUsers.data)
-            ? dataUsers.data
-            : MOCK_USERS
-        );
-      } catch {
-        setTasks(MOCK_TASKS.filter((t) => t.project_id === projectId));
-        setUsers(MOCK_USERS);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+    Promise.all([
+      api<{ status: boolean; project: Project; data: TaskItem[] }>(`get_tasks.php?project_id=${projectId}`),
+      api<{ status: boolean; data: Member[] }>("get_users.php"),
+    ])
+      .then(([resTasks, resUsers]) => {
+        setProject(resTasks.project);
+        setTasks(resTasks.data);
+        setMembers(resUsers.data);
+      })
+      .catch((err) => setLoadError(errorMessage(err)))
+      .finally(() => setLoading(false));
   }, [projectId]);
 
-  // ─── Move Task ────────────────────────────────────────────
-  const moveTask = async (taskId: number, direction: "prev" | "next") => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (!task) return;
-    const currentIdx = COLUMN_ORDER.indexOf(task.status);
-    const newIdx = direction === "next" ? currentIdx + 1 : currentIdx - 1;
-    if (newIdx < 0 || newIdx >= COLUMN_ORDER.length) return;
-    const newStatus = COLUMN_ORDER[newIdx];
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3500);
+  };
 
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
-    );
+  const replaceTask = (updated: TaskItem) =>
+    setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+
+  // Chuyển trạng thái: chỉ cập nhật giao diện sau khi server lưu thành công
+  const moveTask = async (task: TaskItem, to: TaskStatus) => {
     try {
-      await fetch("http://localhost/synapse-codex-main/backend/update_task.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: taskId, status: newStatus }),
-      });
-    } catch {
-      // silent
+      const res = await api<{ status: boolean; data: TaskItem }>("update_task.php", { id: task.id, status: to });
+      replaceTask(res.data);
+    } catch (err) {
+      showToast(errorMessage(err));
     }
   };
 
-  // ─── Delete Task ─────────────────────────────────────────
-  const handleDelete = (taskId: number) => {
-    if (!confirm("Bạn có chắc muốn xóa task này không?")) return;
-    setTasks((prev) => prev.filter((t) => t.id !== taskId));
-    fetch("http://localhost/synapse-codex-main/backend/delete_task.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: taskId }),
-    }).catch(() => {});
+  const handleDelete = async (task: TaskItem) => {
+    if (!confirm(`Xóa task "${task.title}"?`)) return;
+    try {
+      await api("delete_task.php", { id: task.id });
+      setTasks((prev) => prev.filter((t) => t.id !== task.id));
+    } catch (err) {
+      showToast(errorMessage(err));
+    }
   };
 
-  // ─── Create Task ─────────────────────────────────────────
-  const handleCreateTask = async (e: React.FormEvent) => {
+  const openCreate = () => {
+    setEditingTask(null);
+    setFormData(EMPTY_FORM);
+    setFormError("");
+    setIsModalOpen(true);
+  };
+
+  const openEdit = (task: TaskItem) => {
+    setEditingTask(task);
+    setFormData({
+      title: task.title,
+      description: task.description ?? "",
+      assigned_to: String(task.assigned_to),
+      due_date: task.due_date ?? "",
+      progress: task.progress,
+    });
+    setFormError("");
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const selectedUser = users.find((u) => u.id === Number(formData.assigned_to));
-    const newTaskPayload = { project_id: projectId, ...formData, status: "task" };
-
+    setFormError("");
     try {
-      const res = await fetch(
-        "http://localhost/synapse-codex-main/backend/create_task.php",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newTaskPayload),
-        }
-      );
-      const data = await res.json();
-      setTasks((prev) => [
-        ...prev,
-        {
-          id: data?.id ?? Date.now(),
-          project_id: projectId,
+      if (editingTask) {
+        const res = await api<{ status: boolean; data: TaskItem }>("update_task.php", {
+          id: editingTask.id,
+          ...formData,
           assigned_to: Number(formData.assigned_to),
-          assignee_name: selectedUser?.username ?? "Thành viên",
+        });
+        replaceTask(res.data);
+      } else {
+        const res = await api<{ status: boolean; data: TaskItem }>("create_task.php", {
+          project_id: projectId,
           title: formData.title,
           description: formData.description,
-          status: "task",
-          due_date: formData.due_date,
-        },
-      ]);
-    } catch {
-      setTasks((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          project_id: projectId,
           assigned_to: Number(formData.assigned_to),
-          assignee_name: selectedUser?.username ?? "Thành viên",
-          title: formData.title,
-          description: formData.description,
-          status: "task",
           due_date: formData.due_date,
-        },
-      ]);
-    } finally {
-      setFormData({ title: "", description: "", assigned_to: "", due_date: "" });
+        });
+        setTasks((prev) => [res.data, ...prev]);
+      }
       setIsModalOpen(false);
+    } catch (err) {
+      setFormError(errorMessage(err));
+    } finally {
       setSubmitting(false);
     }
   };
 
-  // ─── Stats ────────────────────────────────────────────────
+  // Thống kê
   const totalTasks = tasks.length;
   const doneTasks = tasks.filter((t) => t.status === "done").length;
   const totalProgress = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+  const colorOf = (userId: number) => {
+    const idx = members.findIndex((m) => m.id === userId);
+    return AVATAR_COLORS[(idx >= 0 ? idx : 0) % AVATAR_COLORS.length];
+  };
+  const memberStats = members
+    .map((m) => {
+      const own = tasks.filter((t) => t.assigned_to === m.id);
+      const done = own.filter((t) => t.status === "done").length;
+      return {
+        ...m,
+        total: own.length,
+        done,
+        percent: own.length > 0 ? Math.round((done / own.length) * 100) : 0,
+        color: colorOf(m.id),
+      };
+    })
+    .filter((m) => m.total > 0);
 
-  const memberStats = users.map((user, idx) => {
-    const userTasks = tasks.filter((t) => t.assigned_to === user.id);
-    const userDone = userTasks.filter((t) => t.status === "done").length;
-    return {
-      ...user,
-      total: userTasks.length,
-      done: userDone,
-      percent: userTasks.length > 0 ? Math.round((userDone / userTasks.length) * 100) : 0,
-      color: AVATAR_COLORS[idx % AVATAR_COLORS.length],
-    };
-  });
-
-  // ─── Render ───────────────────────────────────────────────
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -416,15 +253,28 @@ export default function KanbanBoardPage() {
     );
   }
 
+  if (loadError || !project) {
+    return (
+      <div className="min-h-screen bg-[#f8fafc]">
+        <AdminNav />
+        <div className="mx-auto max-w-xl px-6 py-20 text-center">
+          <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
+          <p className="mt-3 font-semibold text-slate-800">{loadError || "Không tìm thấy dự án."}</p>
+          <Link href="/admin/projects" className="mt-4 inline-block text-sm font-semibold text-petrol hover:underline">
+            ← Về danh sách dự án
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#f8fafc] flex flex-col font-sans">
       <AdminNav />
 
-      {/* ── Subheader ───────────────────────────────────────── */}
+      {/* Thanh tiêu đề dự án */}
       <div className="bg-white border-b border-slate-200 shadow-2xs">
         <div className="max-w-screen-2xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4 flex-wrap">
-          
-          {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
             <Link
               href="/admin/projects"
@@ -434,18 +284,13 @@ export default function KanbanBoardPage() {
               Dự án
             </Link>
             <span className="text-slate-300">/</span>
-            <span className="font-bold text-slate-900 text-sm font-heading">{projectName}</span>
+            <span className="font-bold text-slate-900 text-sm font-heading">{project.name}</span>
           </div>
 
-          {/* Right side: progress + button */}
           <div className="flex items-center gap-4">
-            {/* Progress pill */}
             <div className="hidden sm:flex items-center gap-2.5 bg-slate-100 border border-slate-200/80 rounded-full px-3.5 py-1 text-xs">
               <div className="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-petrol rounded-full transition-all duration-500"
-                  style={{ width: `${totalProgress}%` }}
-                />
+                <div className="h-full bg-petrol rounded-full transition-all duration-500" style={{ width: `${totalProgress}%` }} />
               </div>
               <span className="text-slate-600 font-medium">
                 {doneTasks}/{totalTasks} xong
@@ -454,17 +299,23 @@ export default function KanbanBoardPage() {
             </div>
 
             <button
-              onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 bg-navy hover:bg-[#033575] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-xs cursor-pointer"
+              onClick={openCreate}
+              className="inline-flex items-center gap-1.5 bg-navy hover:bg-[#033575] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-xs"
             >
               <Plus className="h-4 w-4" />
-              Thêm Task
+              Thêm task
             </button>
           </div>
         </div>
       </div>
 
-      {/* ── Kanban Board ───────────────────────────────────── */}
+      {toast && (
+        <div className="fixed right-6 top-20 z-50 flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm text-red-700 shadow-lg">
+          <AlertCircle className="h-4 w-4" /> {toast}
+        </div>
+      )}
+
+      {/* Bảng Kanban */}
       <div className="overflow-x-auto px-6 pt-6 pb-4 flex-1">
         <div className="inline-flex gap-4 min-w-max pb-4 items-start">
           {COLUMNS.map((col) => {
@@ -472,135 +323,100 @@ export default function KanbanBoardPage() {
 
             return (
               <div key={col.key} className="flex flex-col w-[260px] shrink-0">
-
-                {/* Column Header */}
                 <div className={`rounded-xl ${col.headerBg} mb-3 overflow-hidden`}>
-                  {/* Top accent bar */}
                   <div className={`h-1 ${col.topBar} w-full`} />
                   <div className="px-4 py-3 flex items-center justify-between">
                     <div className={`flex items-center gap-2 font-semibold text-sm ${col.headerText}`}>
                       {col.icon}
-                      <div>
-                        <div>{col.label}</div>
-                        <div className={`text-xs font-normal opacity-70`}>{col.sublabel}</div>
-                      </div>
+                      {col.label}
                     </div>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${col.countBg} ${col.countText}`}>
-                      {colTasks.length}
-                    </span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${col.badge}`}>{colTasks.length}</span>
                   </div>
                 </div>
 
-                {/* Task list */}
                 <div className="flex flex-col gap-2.5 min-h-[100px]">
                   {colTasks.length === 0 ? (
                     <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl py-8 text-gray-400 text-xs gap-1">
-                      <span className="text-xl">📭</span>
-                      {col.emptyText}
+                      <Inbox className="h-5 w-5" />
+                      Trống
                     </div>
                   ) : (
                     colTasks.map((task) => {
-                      const colIdx = COLUMN_ORDER.indexOf(task.status);
-                      const canPrev = colIdx > 0;
-                      const canNext = colIdx < COLUMN_ORDER.length - 1;
-                      const initials = getInitials(task.assignee_name);
-                      const memberIdx = users.findIndex((u) => u.id === task.assigned_to);
-                      const avatarColor = AVATAR_COLORS[memberIdx >= 0 ? memberIdx % AVATAR_COLORS.length : 0];
-                      const isOverdue =
-                        task.due_date &&
-                        new Date(task.due_date) < new Date() &&
-                        task.status !== "done";
-                      const badge = STATUS_BADGE[task.status];
-
+                      const overdue = isOverdue(task);
                       return (
                         <div
                           key={task.id}
                           className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 group"
                         >
-                          {/* Card top: status badge + delete */}
-                          <div className="flex items-center justify-between px-3 pt-3 pb-1">
-                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badge.cls}`}>
-                              {badge.label}
-                            </span>
-                            <button
-                              onClick={() => handleDelete(task.id)}
-                              title="Xóa task"
-                              className="p-1 rounded text-gray-300 hover:text-red-500 hover:bg-red-50 transition opacity-0 group-hover:opacity-100"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                          <div className="flex items-start justify-between gap-2 px-3 pt-3">
+                            <h3 className="text-sm font-semibold text-gray-800 leading-snug">{task.title}</h3>
+                            <div className="flex shrink-0 transition sm:opacity-0 sm:group-hover:opacity-100">
+                              <button
+                                onClick={() => openEdit(task)}
+                                title="Sửa task"
+                                className="p-1 rounded text-gray-400 hover:text-petrol hover:bg-slate-100"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDelete(task)}
+                                title="Xóa task"
+                                className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
 
-                          {/* Card content */}
-                          <div className="px-3 pb-3">
-                            <h3 className="text-sm font-semibold text-gray-800 leading-snug mb-1.5">
-                              {task.title}
-                            </h3>
+                          <div className="px-3 pb-3 pt-1.5">
                             {task.description && (
-                              <p className="text-xs text-gray-500 line-clamp-2 mb-3">
-                                {task.description}
-                              </p>
+                              <p className="text-xs text-gray-500 line-clamp-2 mb-3">{task.description}</p>
                             )}
 
-                            {/* Assignee row */}
                             <div className="flex items-center gap-2 mb-2">
                               <div
-                                className={`h-6 w-6 rounded-full ${avatarColor} flex items-center justify-center text-[10px] font-bold text-white shrink-0`}
+                                className={`h-6 w-6 rounded-full ${colorOf(task.assigned_to)} flex items-center justify-center text-[10px] font-bold text-white shrink-0`}
                               >
-                                {initials}
+                                {getInitials(task.assignee_name)}
                               </div>
-                              <span className="text-xs text-gray-500 truncate">
-                                {task.assignee_name}
-                              </span>
+                              <span className="text-xs text-gray-500 truncate">{task.assignee_name}</span>
                             </div>
 
-                            {/* Deadline */}
                             {task.due_date && (
-                              <div
-                                className={`flex items-center gap-1 text-xs mb-3 ${
-                                  isOverdue ? "text-red-500" : "text-gray-400"
-                                }`}
-                              >
-                                {isOverdue ? (
-                                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                                ) : (
-                                  <Clock className="h-3.5 w-3.5 shrink-0" />
-                                )}
+                              <div className={`flex items-center gap-1 text-xs mb-2 ${overdue ? "text-red-500 font-semibold" : "text-gray-400"}`}>
+                                {overdue ? <AlertCircle className="h-3.5 w-3.5 shrink-0" /> : <Clock className="h-3.5 w-3.5 shrink-0" />}
                                 <span>
-                                  {isOverdue ? "⚠ Quá hạn: " : ""}
+                                  {overdue ? "Quá hạn: " : "Hạn: "}
                                   {formatDate(task.due_date)}
                                 </span>
                               </div>
                             )}
 
-                            {/* Move buttons */}
-                            <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100">
-                              <button
-                                onClick={() => moveTask(task.id, "prev")}
-                                disabled={!canPrev}
-                                title={canPrev ? `← Chuyển về: ${COLUMN_ORDER[colIdx - 1]}` : "Đã ở cột đầu"}
-                                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition ${
-                                  canPrev
-                                    ? "bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300"
-                                    : "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
-                                }`}
-                              >
-                                <ChevronLeft className="h-3.5 w-3.5" />
-                                Lùi
-                              </button>
-                              <button
-                                onClick={() => moveTask(task.id, "next")}
-                                disabled={!canNext}
-                                title={canNext ? `→ Chuyển sang: ${COLUMN_ORDER[colIdx + 1]}` : "Đã ở cột cuối"}
-                                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition ${
-                                  canNext
-                                    ? "bg-indigo-50 border-indigo-200 text-indigo-600 hover:bg-indigo-100"
-                                    : "bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed"
-                                }`}
-                              >
-                                Tiến
-                                <ChevronRight className="h-3.5 w-3.5" />
-                              </button>
+                            {/* Tiến độ */}
+                            <div className="mb-3 flex items-center gap-2">
+                              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
+                                <div className="h-full rounded-full bg-petrol" style={{ width: `${task.progress}%` }} />
+                              </div>
+                              <span className="text-[11px] font-semibold text-gray-500">{task.progress}%</span>
+                            </div>
+
+                            {/* Nút chuyển trạng thái */}
+                            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-gray-100">
+                              {TRANSITIONS[task.status].map((tr) => (
+                                <button
+                                  key={tr.to}
+                                  onClick={() => moveTask(task, tr.to)}
+                                  className={`px-2.5 py-1 rounded-md text-xs font-medium border transition ${
+                                    tr.danger
+                                      ? "bg-red-50 border-red-200 text-red-600 hover:bg-red-100"
+                                      : tr.primary
+                                        ? "bg-indigo-50 border-indigo-200 text-indigo-600 hover:bg-indigo-100"
+                                        : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                                  }`}
+                                >
+                                  {tr.label}
+                                </button>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -614,92 +430,74 @@ export default function KanbanBoardPage() {
         </div>
       </div>
 
-      {/* ── Member Progress ─────────────────────────────────── */}
+      {/* Tiến độ từng thành viên */}
       <div className="px-6 pb-10">
         <div className="max-w-screen-2xl mx-auto bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
           <h2 className="text-base font-bold text-gray-700 mb-5 flex items-center gap-2">
-            📊 Tiến độ thành viên
+            <BarChart3 className="h-4 w-4 text-petrol" /> Tiến độ thành viên
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {memberStats.map((member) => (
-              <div
-                key={member.id}
-                className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100"
-              >
-                <div
-                  className={`h-10 w-10 rounded-full ${member.color} flex items-center justify-center text-sm font-bold text-white shrink-0`}
-                >
-                  {getInitials(member.username)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm font-semibold text-gray-700 truncate">
-                      {member.username}
-                    </span>
-                    <span className="text-xs text-gray-400 shrink-0 ml-2">
-                      <span className="font-bold text-green-600">{member.done}</span>
-                      /{member.total} task
-                    </span>
+          {memberStats.length === 0 ? (
+            <p className="text-sm text-gray-500">Chưa có task nào được giao.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {memberStats.map((member) => (
+                <div key={member.id} className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                  <div className={`h-10 w-10 rounded-full ${member.color} flex items-center justify-center text-sm font-bold text-white shrink-0`}>
+                    {getInitials(member.full_name)}
                   </div>
-                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${member.color} rounded-full transition-all duration-700`}
-                      style={{ width: `${member.percent}%` }}
-                    />
-                  </div>
-                  <div className="text-right text-xs font-bold text-indigo-600 mt-0.5">
-                    {member.percent}%
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-center mb-1">
+                      <span className="text-sm font-semibold text-gray-700 truncate">{member.full_name}</span>
+                      <span className="text-xs text-gray-400 shrink-0 ml-2">
+                        <span className="font-bold text-green-600">{member.done}</span>/{member.total} task
+                      </span>
+                    </div>
+                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className={`h-full ${member.color} rounded-full transition-all duration-700`} style={{ width: `${member.percent}%` }} />
+                    </div>
+                    <div className="text-right text-xs font-bold text-indigo-600 mt-0.5">{member.percent}%</div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
 
-            {/* Total project row */}
-            <div className="sm:col-span-2 lg:col-span-3 mt-2 pt-4 border-t border-gray-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-bold text-gray-700">
-                  🚀 Tổng tiến độ dự án
-                </span>
-                <span className="text-sm font-bold text-indigo-600">
-                  {doneTasks}/{totalTasks} task &bull; {totalProgress}%
-                </span>
-              </div>
-              <div className="h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
-                <div
-                  className="h-full bg-indigo-500 rounded-full transition-all duration-700"
-                  style={{ width: `${totalProgress}%` }}
-                />
+              <div className="sm:col-span-2 lg:col-span-3 mt-2 pt-4 border-t border-gray-100">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-bold text-gray-700">Tổng tiến độ dự án</span>
+                  <span className="text-sm font-bold text-indigo-600">
+                    {doneTasks}/{totalTasks} task &bull; {totalProgress}%
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+                  <div className="h-full bg-indigo-500 rounded-full transition-all duration-700" style={{ width: `${totalProgress}%` }} />
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
-      {/* ── Create Task Modal ────────────────────────────────── */}
+      {/* Modal tạo / sửa task */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-100">
-            {/* Modal header */}
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-gray-100">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h3 className="text-base font-bold text-gray-800">✏️ Tạo Task mới</h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 transition"
-              >
+              <h3 className="text-base font-bold text-gray-800">{editingTask ? "Sửa task" : "Tạo task mới"}</h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Modal body */}
-            <form onSubmit={handleCreateTask} className="px-6 py-5 space-y-4">
+            <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tiêu đề Task <span className="text-red-500">*</span>
+                <label htmlFor="task-title" className="block text-sm font-medium text-gray-700 mb-1">
+                  Tiêu đề <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="task-title"
                   type="text"
                   required
+                  maxLength={255}
                   placeholder="Ví dụ: Thiết kế trang đăng nhập"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -708,29 +506,31 @@ export default function KanbanBoardPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Gán cho thành viên <span className="text-red-500">*</span>
+                <label htmlFor="task-assignee" className="block text-sm font-medium text-gray-700 mb-1">
+                  Người thực hiện <span className="text-red-500">*</span>
                 </label>
                 <select
+                  id="task-assignee"
                   required
                   value={formData.assigned_to}
                   onChange={(e) => setFormData({ ...formData, assigned_to: e.target.value })}
                   className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm text-gray-800 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
                 >
                   <option value="">-- Chọn thành viên --</option>
-                  {users.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.username}
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.full_name} ({m.username})
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="task-desc" className="block text-sm font-medium text-gray-700 mb-1">
                   Mô tả công việc
                 </label>
                 <textarea
+                  id="task-desc"
                   rows={3}
                   placeholder="Chi tiết nội dung cần thực hiện..."
                   value={formData.description}
@@ -740,11 +540,12 @@ export default function KanbanBoardPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="task-due" className="block text-sm font-medium text-gray-700 mb-1">
                   <Calendar className="inline h-3.5 w-3.5 mr-1 text-gray-400" />
                   Hạn hoàn thành
                 </label>
                 <input
+                  id="task-due"
                   type="date"
                   value={formData.due_date}
                   onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
@@ -752,7 +553,27 @@ export default function KanbanBoardPage() {
                 />
               </div>
 
-              {/* Buttons */}
+              {editingTask && editingTask.status !== "done" && (
+                <div>
+                  <label htmlFor="task-progress" className="flex justify-between text-sm font-medium text-gray-700 mb-1">
+                    <span>Tiến độ</span>
+                    <span className="font-bold text-petrol">{formData.progress}%</span>
+                  </label>
+                  <input
+                    id="task-progress"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={10}
+                    value={formData.progress}
+                    onChange={(e) => setFormData({ ...formData, progress: Number(e.target.value) })}
+                    className="w-full accent-petrol"
+                  />
+                </div>
+              )}
+
+              {formError && <p className="text-sm text-red-600">{formError}</p>}
+
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
                 <button
                   type="button"
@@ -767,7 +588,7 @@ export default function KanbanBoardPage() {
                   className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition disabled:opacity-60 shadow-sm"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Tạo Task
+                  {editingTask ? "Lưu thay đổi" : "Tạo task"}
                 </button>
               </div>
             </form>

@@ -5,17 +5,11 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Menu, X, LogOut, User as UserIcon,
-  LayoutDashboard, FolderKanban, Settings, ChevronDown,
+  LayoutDashboard, FolderKanban, Settings, ChevronDown, Users, ClipboardList
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { navigation } from "@/lib/constants";
-
-interface UserProfile {
-  id?: number;
-  username?: string;
-  full_name?: string;
-  role?: string;
-}
+import { logout, useCurrentUser } from "@/lib/auth";
 
 export function Header() {
   const router = useRouter();
@@ -23,7 +17,7 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const { user: currentUser } = useCurrentUser();
   const adminMenuRef = useRef<HTMLDivElement>(null);
 
   const handleLogoClick = (e: React.MouseEvent) => {
@@ -37,12 +31,7 @@ export function Header() {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try { setCurrentUser(JSON.parse(storedUser)); } catch { /* ignore */ }
-    }
-
-    // Close admin dropdown on outside click
+    // Đóng menu admin khi bấm ra ngoài
     const handleClickOutside = (e: MouseEvent) => {
       if (adminMenuRef.current && !adminMenuRef.current.contains(e.target as Node)) {
         setIsAdminMenuOpen(false);
@@ -56,10 +45,9 @@ export function Header() {
     };
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    setCurrentUser(null);
+  const handleLogout = async () => {
     setIsMobileMenuOpen(false);
+    await logout();
     router.push("/login");
   };
 
@@ -86,12 +74,12 @@ export function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-7">
+          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6">
             {navigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition ${navLinkClass}`}
+                className={`whitespace-nowrap text-sm font-medium transition ${navLinkClass}`}
               >
                 {item.label}
               </Link>
@@ -99,7 +87,7 @@ export function Header() {
           </nav>
 
           {/* Desktop actions */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-3 whitespace-nowrap">
             {currentUser ? (
               <div className="flex items-center gap-3">
                 {/* Admin dropdown */}
@@ -120,20 +108,28 @@ export function Header() {
                           <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">Admin Panel</p>
                         </div>
                         <Link
-                          href="/admin/projects"
+                          href="/admin/consultations"
                           onClick={() => setIsAdminMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition font-medium"
                         >
-                          <FolderKanban className="h-4 w-4 text-petrol" />
-                          Quản lý Dự án
+                          <Users className="h-4 w-4 text-petrol" />
+                          Tư vấn & Học viên
                         </Link>
                         <Link
                           href="/admin/services"
                           onClick={() => setIsAdminMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition font-medium"
                         >
                           <Settings className="h-4 w-4 text-petrol" />
-                          Quản lý Dịch vụ
+                          Dịch vụ AI
+                        </Link>
+                        <Link
+                          href="/admin/projects"
+                          onClick={() => setIsAdminMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-petrol/10 hover:text-petrol transition font-medium"
+                        >
+                          <FolderKanban className="h-4 w-4 text-petrol" />
+                          Dự án & Quy trình
                         </Link>
                       </div>
                     )}
@@ -141,18 +137,23 @@ export function Header() {
                 )}
 
                 {/* User greeting */}
-                <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                <Link
+                  href="/tai-khoan"
+                  title="Yêu cầu của tôi"
+                  className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+                >
                   <UserIcon className="h-4 w-4 text-signal-teal" />
-                  <span>Xin chào, <span className="font-bold text-petrol">{currentUser.full_name || currentUser.username}</span></span>
-                </div>
+                  <span className="hidden 2xl:inline">Xin chào, <span className="font-bold text-petrol">{currentUser.full_name.trim().split(/\s+/).pop()}</span></span>
+                </Link>
 
                 {/* Logout */}
                 <button
                   onClick={handleLogout}
+                  title="Đăng xuất"
                   className="flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition"
                 >
                   <LogOut className="h-4 w-4" />
-                  Đăng xuất
+                  <span className="hidden 2xl:inline">Đăng xuất</span>
                 </button>
               </div>
             ) : (
@@ -163,19 +164,19 @@ export function Header() {
                 >
                   Đăng nhập
                 </Link>
-                <a
+                <Link
                   href="/#contact"
                   className="btn-cta text-xs px-4 py-2.5"
                 >
-                  Đặt lịch tư vấn quy trình
-                </a>
+                  Đăng ký tư vấn AI
+                </Link>
               </div>
             )}
           </div>
 
           {/* Mobile hamburger */}
           <button
-            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition"
+            className="xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}
             aria-label={isMobileMenuOpen ? "Đóng menu" : "Mở menu"}
@@ -186,7 +187,7 @@ export function Header() {
 
         {/* Mobile menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden absolute left-0 right-0 top-full bg-white border-b border-gray-200 shadow-lg px-6 py-4 space-y-1">
+          <div className="xl:hidden absolute left-0 right-0 top-full bg-white border-b border-gray-200 shadow-lg px-6 py-4 space-y-1">
             {/* Nav links */}
             {navigation.map((item) => (
               <Link
@@ -207,24 +208,38 @@ export function Header() {
                     <UserIcon className="h-4 w-4 text-signal-teal" />
                     Xin chào, <span className="font-bold text-petrol">{currentUser.full_name || currentUser.username}</span>
                   </div>
+                  <Link
+                    href="/tai-khoan"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-700 rounded-lg hover:bg-slate-100"
+                  >
+                    <ClipboardList className="h-4 w-4 text-petrol" /> Yêu cầu của tôi
+                  </Link>
 
                   {/* Admin links */}
                   {currentUser.role === "admin" && (
                     <div className="bg-petrol/10 border border-petrol/20 rounded-xl p-2 space-y-1">
                       <p className="px-2 py-1 text-xs font-bold text-petrol uppercase tracking-wider">Admin Panel</p>
                       <Link
-                        href="/admin/projects"
+                        href="/admin/consultations"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition font-medium"
                       >
-                        <FolderKanban className="h-4 w-4 text-petrol" /> Quản lý Dự án
+                        <Users className="h-4 w-4 text-petrol" /> Tư vấn & Học viên
                       </Link>
                       <Link
                         href="/admin/services"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition"
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition font-medium"
                       >
-                        <Settings className="h-4 w-4 text-petrol" /> Quản lý Dịch vụ
+                        <Settings className="h-4 w-4 text-petrol" /> Dịch vụ AI
+                      </Link>
+                      <Link
+                        href="/admin/projects"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-navy hover:bg-petrol/20 transition font-medium"
+                      >
+                        <FolderKanban className="h-4 w-4 text-petrol" /> Dự án & Quy trình
                       </Link>
                     </div>
                   )}
@@ -238,13 +253,13 @@ export function Header() {
                 </>
               ) : (
                 <>
-                  <a
+                  <Link
                     href="/#contact"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="btn-cta w-full py-2.5 mb-2"
                   >
-                    Đặt lịch tư vấn quy trình
-                  </a>
+                    Đăng ký tư vấn AI
+                  </Link>
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href="/login"

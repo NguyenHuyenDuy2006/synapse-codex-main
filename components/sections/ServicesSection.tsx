@@ -1,102 +1,110 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Workflow,
-  FileCheck2,
-  Smartphone,
-  Boxes,
-  BarChart3,
-  GitFork,
-  Check,
-  Loader2,
-  ArrowRight,
-} from "lucide-react";
+import { Check, Loader2, ArrowRight, AlertCircle, TrendingUp } from "lucide-react";
 import { SectionBadge } from "@/components/ui/SectionBadge";
+import { api } from "@/lib/api";
+import { ServiceIcon } from "@/lib/serviceIcons";
 
-interface ServiceItem {
-  id: number | string;
+export interface ServiceItem {
+  id: number;
   title: string;
   description: string;
   icon: string;
-  features: string[] | string | null;
+  pain_point: string | null;
+  roi: string | null;
+  features: string[];
 }
 
-/**
- * 6 Phân hệ nghiệp vụ & Khả năng số hóa thực tế của Synapse Codex
- * Thay thế triệt để các dịch vụ hosting/ads cũ, đồng bộ với kiến trúc Branded House
- */
+/** Dữ liệu dự phòng, chỉ dùng khi không kết nối được backend (giống dữ liệu mẫu trong auth_db.sql). */
 const DEFAULT_SERVICES: ServiceItem[] = [
   {
     id: 1,
-    title: "Thiết kế & Chuẩn hóa Luồng quy trình (BPMN 2.0)",
+    title: "AI Chatbot CSKH & Tư vấn bán hàng 24/7",
     description:
-      "Khảo sát hiện trạng, gỡ rối điểm nghẽn, vẽ lại luồng công việc chuẩn mực và phân định ma trận trách nhiệm RACI trước khi lập trình.",
-    icon: "workflow",
+      "Tự động trả lời khách hàng đa kênh (Web, Fanpage, Zalo), giải đáp thắc mắc, tư vấn sản phẩm cá nhân hóa và chốt đơn liên tục không độ trễ.",
+    icon: "smartphone",
+    pain_point:
+      "Khách nhắn tin ngoài giờ không ai trực, tỷ lệ rớt đơn cao, chi phí trực ca đêm tốn kém.",
+    roi: "Phản hồi dưới 2 giây · Tăng doanh số ngoài giờ",
     features: [
-      "Khảo sát thực tế hiện trường & văn phòng",
-      "Sơ đồ quy trình TO-BE chuẩn hóa",
-      "Bàn giao tài liệu đặc tả nghiệp vụ",
+      "Hiểu tiếng Việt tự nhiên và ngữ cảnh hội thoại",
+      "Kết nối dữ liệu kho hàng, giá cả thời gian thực",
+      "Tự động chuyển cho tư vấn viên khi gặp ca phức tạp",
     ],
   },
   {
     id: 2,
-    title: "Biểu mẫu số e-Form & Luân chuyển một cửa",
+    title: "Tự động hóa quy trình nghiệp vụ bằng AI (AI Automation)",
     description:
-      "Thay thế toàn bộ giấy tờ in ấn bằng biểu mẫu điện tử thông minh, tự động kiểm tra dữ liệu và luân chuyển chính xác giữa các phòng ban.",
-    icon: "file-check",
+      "Ứng dụng AI Agent kết hợp RPA tự động hóa các chuỗi tác vụ lặp: xử lý email, bóc tách hợp đồng, tạo báo giá và luân chuyển tài liệu.",
+    icon: "workflow",
+    pain_point:
+      "Nhân viên mất hàng giờ nhập liệu thủ công từ hóa đơn, hợp đồng vào phần mềm, dễ sai sót.",
+    roi: "Giảm đến 80% thời gian xử lý thủ công",
     features: [
-      "Số hóa hồ sơ & đính kèm tài liệu",
-      "Tự động luân chuyển theo ma trận duyệt",
-      "Không còn nhập liệu lặp thủ công",
+      "Trích xuất văn bản hóa đơn, chứng từ bằng OCR AI",
+      "Tự động đồng bộ số liệu giữa CRM, ERP và kế toán",
+      "Giảm mạnh thời gian xử lý giấy tờ hành chính",
     ],
   },
   {
     id: 3,
-    title: "Ký số & Phê duyệt di động đa cấp trên Smartphone",
+    title: "Phân tích dữ liệu & Báo cáo thông minh (AI Analytics)",
     description:
-      "Ứng dụng cho lãnh đạo phê duyệt mọi lúc mọi nơi; tích hợp chữ ký số bảo mật, xác thực sinh trắc học và lưu vết nhật ký kiểm toán.",
-    icon: "smartphone",
+      "Khai thác dữ liệu kinh doanh đa nguồn, tự động tạo báo cáo trực quan, phát hiện bất thường và dự báo xu hướng doanh thu hỗ trợ ban lãnh đạo.",
+    icon: "barchart",
+    pain_point:
+      "Dữ liệu phân tán nhiều file Excel, chờ báo cáo mất 2–3 ngày, không dự báo trước biến động.",
+    roi: "Báo cáo tức thì · Dự báo xu hướng kinh doanh",
     features: [
-      "Phê duyệt 1 chạm từ xa trên điện thoại",
-      "Tích hợp chữ ký số SmartCA / Token",
-      "Nhật ký kiểm toán minh bạch, bất biến",
+      "Hỏi đáp dữ liệu bằng tiếng Việt (Text-to-SQL)",
+      "Dashboard dự báo doanh thu và hành vi khách hàng",
+      "Cảnh báo rủi ro vận hành",
     ],
   },
   {
     id: 4,
-    title: "Kiểm kho & Quản lý Hiện trường qua Tablet",
+    title: "Trợ lý AI tra cứu tri thức nội bộ (Enterprise RAG)",
     description:
-      "Ứng dụng chuyên dụng cho cán bộ công trường, nhà xưởng và kho bãi với nút bấm lớn, quét mã vạch và cơ chế lưu trữ ngoại tuyến (Offline sync).",
-    icon: "boxes",
+      "Số hóa kho kiến thức, quy chế, sổ tay nhân viên và hợp đồng thành trợ lý AI nội bộ, giúp nhân viên tra cứu tức thì trên máy chủ riêng.",
+    icon: "file-check",
+    pain_point:
+      "Hàng nghìn trang quy chế phân tán, nhân viên mới mất nhiều tháng học việc, tra cứu thủ công rất lâu.",
+    roi: "Tra cứu trong 3–5 giây · Có trích dẫn nguồn",
     features: [
-      "Quét mã QR/Barcode vật tư siêu tốc",
-      "Hoạt động ngay cả khi mất sóng internet",
-      "Đồng bộ tức thời với văn phòng điều hành",
+      "Tra cứu quy chế, tài liệu đào tạo nội bộ trong vài giây",
+      "Phân quyền dữ liệu theo cấp bậc",
+      "Trích dẫn nguồn văn bản, số điều khoản",
     ],
   },
   {
     id: 5,
-    title: "Dashboard Chỉ số vận hành & Cảnh báo điểm nghẽn SLA",
+    title: "AI Marketing & Sáng tạo nội dung đa phương tiện",
     description:
-      "Theo dõi thời gian thực từng khâu xử lý, phát hiện ngay phòng ban chậm hạn và xuất báo cáo tự động cho ban điều hành theo chỉ tiêu Đề án 06.",
-    icon: "barchart",
+      "Bộ công cụ AI hỗ trợ phòng Marketing sản xuất bài viết chuẩn SEO, hình ảnh quảng cáo, kịch bản video và phân tích đối thủ cạnh tranh.",
+    icon: "boxes",
+    pain_point: "Chi phí sản xuất nội dung cao, cạn ý tưởng, không theo kịp tiến độ chiến dịch.",
+    roi: "Tăng sản lượng nội dung 3–5 lần",
     features: [
-      "Báo cáo tiến độ & tỷ lệ xử lý đúng hạn",
-      "Tự động cảnh báo trước khi trễ hạn SLA",
-      "Số liệu đều cột chuẩn xác (tabular-nums)",
+      "Sản xuất bài viết, nội dung quảng cáo theo giọng thương hiệu",
+      "Tạo ảnh sản phẩm và video ngắn bằng AI",
+      "Phân tích cảm xúc khách hàng trên mạng xã hội",
     ],
   },
   {
     id: 6,
-    title: "Trục liên thông dữ liệu & Tích hợp cổng chuyên môn",
+    title: "Tư vấn kiến trúc & Tích hợp AI theo yêu cầu (Custom AI)",
     description:
-      "Kết nối liên thông hệ thống nội bộ với Cổng Dịch vụ công Quốc gia, phần mềm kế toán, ERP và cơ sở dữ liệu chuyên ngành an toàn, bảo mật.",
+      "Thiết kế, tinh chỉnh (fine-tuning) mô hình AI và tích hợp API vào hệ thống phần mềm sẵn có của doanh nghiệp.",
     icon: "gitfork",
+    pain_point:
+      "Doanh nghiệp lo rò rỉ dữ liệu khi dùng AI đám mây hoặc không biết tích hợp vào hệ thống cũ.",
+    roi: "Dữ liệu nằm trên hạ tầng riêng · Vận hành độc lập",
     features: [
-      "Tuân thủ Nghị quyết 57 và an toàn thông tin",
-      "Đồng bộ hai chiều qua chuẩn RESTful API",
-      "Bảo mật đa tầng theo tiêu chuẩn nhà nước",
+      "Triển khai On-premise hoặc Private Cloud",
+      "Tích hợp API với Website, App, ERP, CRM hiện có",
+      "Đào tạo chuyển giao và bảo trì lâu dài",
     ],
   },
 ];
@@ -134,151 +142,148 @@ const MODULE_THEMES = [
   },
 ];
 
-function renderIcon(iconName: string) {
-  const cls = "h-5 w-5";
-  switch (iconName) {
-    case "workflow":
-      return <Workflow className={cls} />;
-    case "file-check":
-      return <FileCheck2 className={cls} />;
-    case "smartphone":
-      return <Smartphone className={cls} />;
-    case "boxes":
-      return <Boxes className={cls} />;
-    case "barchart":
-      return <BarChart3 className={cls} />;
-    case "gitfork":
-      return <GitFork className={cls} />;
-    default:
-      return <Workflow className={cls} />;
-  }
-}
-
 export function ServicesSection() {
   const [services, setServices] = useState<ServiceItem[]>(DEFAULT_SERVICES);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await fetch(
-          "http://localhost/synapse-codex-main/backend/read.php?t=" + Date.now()
-        );
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (
-          mounted &&
-          data.status &&
-          Array.isArray(data.data) &&
-          data.data.length > 0
-        ) {
-          setServices(data.data);
-        }
-      } catch {
-        // Sử dụng default services chuẩn nhận diện thương hiệu
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
+    api<{ status: boolean; data: ServiceItem[] }>("read.php")
+      .then((res) => setServices(res.data))
+      .catch(() => {
+        /* backend chưa chạy: giữ dữ liệu dự phòng để trang chủ vẫn hiển thị */
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  const featureList = (item: ServiceItem) =>
-    Array.isArray(item.features)
-      ? item.features
-      : typeof item.features === "string"
-      ? item.features.split("\n").filter(Boolean)
-      : [];
+  // Chọn sẵn dịch vụ này trong form liên hệ (ContactSection lắng nghe sự kiện)
+  const requestService = (title: string) => {
+    window.dispatchEvent(
+      new CustomEvent("select-service-consultation", { detail: { serviceTitle: title } })
+    );
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <section id="services" className="py-24 bg-paper-white text-navy scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header Section — Kiểm tra dấu tiếng Việt an toàn */}
-        <div className="max-w-3xl mb-16">
-          <SectionBadge>Năng lực triển khai — Bên trong Codex Suite</SectionBadge>
+    <section id="services" className="scroll-mt-20 bg-paper-white py-24 text-navy">
+      <div className="mx-auto max-w-7xl px-6">
+        {/* Header Section */}
+        <div className="mb-16 max-w-3xl">
+          <SectionBadge>Danh mục Dịch vụ — AI Enterprise Solutions</SectionBadge>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight tracking-tight mb-5 font-heading">
-            6 Phân hệ kỹ thuật đã triển khai thực tế,{" "}
-            <span className="text-petrol">giải quyết chính xác nút thắt vận hành.</span>
+          <h2 className="mb-5 font-heading text-3xl font-black leading-tight tracking-tight text-navy sm:text-4xl lg:text-5xl">
+            {services.length} dịch vụ AI cho doanh nghiệp,{" "}
+            <span className="text-petrol">
+              giải quyết chính xác bài toán tăng trưởng &amp; vận hành.
+            </span>
           </h2>
 
-          <p className="text-base sm:text-lg text-slate-gray leading-relaxed font-normal">
-            Mỗi phân hệ là một mô-đun độc lập có thể triển khai riêng hoặc kết hợp toàn bộ. 
-            Không mua sắm dàn trải — Synapse Codex tập trung giải quyết chính xác các nút thắt
-            vận hành lớn nhất: từ tiếp nhận, luân chuyển hồ sơ, kiểm kho đến ký duyệt từ xa.
+          <p className="text-base font-normal leading-relaxed text-slate-gray sm:text-lg">
+            Mỗi dịch vụ được thiết kế may đo theo đặc thù từng doanh nghiệp. Chúng tôi không áp đặt
+            giải pháp có sẵn mà tập trung giải quyết bài toán cốt lõi: từ tăng tốc CSKH 24/7, tự
+            động hóa xử lý văn bản đến xây dựng trợ lý AI độc quyền bảo mật dữ liệu.
           </p>
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-16 gap-2 text-slate-400">
+          <div className="flex justify-center gap-2 py-16 text-slate-400">
             <Loader2 className="h-5 w-5 animate-spin text-petrol" />
             <span className="text-sm">Đang tải danh sách phân hệ...</span>
           </div>
+        ) : services.length === 0 ? (
+          <p className="py-16 text-center text-sm text-slate-500">Hiện chưa có dịch vụ nào.</p>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((item, idx) => {
               const theme = MODULE_THEMES[idx % MODULE_THEMES.length];
-              const fList = featureList(item);
+              const fList = item.features;
 
               return (
                 <div
                   key={item.id}
-                  className={`bg-white border-2 border-slate-200/90 rounded-2xl p-7 flex flex-col shadow-sm hover:shadow-xl transition-all duration-300 group card-chamfer ${theme.accentHover}`}
+                  className={`card-chamfer group flex flex-col justify-between rounded-2xl border-2 border-slate-200/90 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-xl sm:p-7 ${theme.accentHover}`}
                 >
-                  {/* Top: Icon + Number Badge */}
-                  <div className="flex items-center justify-between mb-6">
-                    <div
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-xs ${theme.iconBg}`}
-                    >
-                      {renderIcon(item.icon)}
+                  <div>
+                    {/* Top: Icon + Number Badge */}
+                    <div className="mb-5 flex items-center justify-between">
+                      <div
+                        className={`shadow-xs flex h-11 w-11 items-center justify-center rounded-xl border ${theme.iconBg}`}
+                      >
+                        <ServiceIcon name={item.icon} />
+                      </div>
+                      <span
+                        className={`rounded-full border px-2.5 py-1 font-mono text-xs font-bold tabular-nums ${theme.badge}`}
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
                     </div>
-                    <span
-                      className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border tabular-nums ${theme.badge}`}
-                    >
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
+
+                    {/* Title */}
+                    <h3 className="mb-2.5 pt-0.5 font-heading text-lg font-bold leading-snug text-navy transition-colors group-hover:text-petrol">
+                      {item.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="mb-4 text-xs font-normal leading-relaxed text-slate-600 sm:text-sm">
+                      {item.description}
+                    </p>
+
+                    {/* Nỗi đau giải quyết */}
+                    {item.pain_point && (
+                      <div className="mb-4 flex items-start gap-1.5 rounded-lg border border-rose-200/60 bg-rose-50/60 p-2.5 text-[11px] text-rose-800">
+                        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                        <span>
+                          <strong>Vấn đề thường gặp:</strong> {item.pain_point}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Hiệu quả ROI */}
+                    {item.roi && (
+                      <div className="mb-4 flex items-start gap-1.5 rounded-lg border border-emerald-200/60 bg-emerald-50/60 p-2.5 text-[11px] font-medium text-emerald-800">
+                        <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        <span>
+                          <strong>Hiệu quả:</strong> {item.roi}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Features List */}
+                    {fList.length > 0 && (
+                      <ul className="mb-4 space-y-2 border-t border-slate-100 pt-4">
+                        {fList.map((f, i) => (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2 text-xs font-medium text-slate-700"
+                          >
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-deep" />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
 
-                  {/* Title — An toàn dấu tiếng Việt */}
-                  <h3 className="text-lg font-bold text-navy mb-2.5 group-hover:text-petrol transition-colors font-heading leading-snug pt-0.5">
-                    {item.title}
-                  </h3>
-
-                  {/* Description — Đạt chuẩn tương phản WCAG 2 AA với text-slate-gray */}
-                  <p className="text-sm text-slate-gray leading-relaxed mb-6 flex-1 font-normal">
-                    {item.description}
-                  </p>
-
-                  {/* Features */}
-                  {fList.length > 0 && (
-                    <ul className="space-y-2.5 border-t border-slate-100 pt-5">
-                      {fList.map((f, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 text-xs font-medium text-slate-700"
-                        >
-                          <Check className="h-4 w-4 text-teal-deep shrink-0 mt-0.5" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {/* Nút yêu cầu tư vấn dịch vụ này */}
+                  <div className="border-t border-slate-100 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => requestService(item.title)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-petrol transition-colors group-hover:text-signal-teal"
+                    >
+                      <span>Yêu cầu tư vấn dịch vụ này</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </button>
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
 
-        {/* CTA — Nền Teal Deep (#0E7C80) chuẩn tương phản WCAG 2 AA 5.0:1 */}
+        {/* CTA Footer */}
         <div className="mt-14 text-center">
-          <a
-            href="#contact"
-            className="btn-cta px-7 py-3.5"
-          >
-            Tư vấn khảo sát phân hệ cho tổ chức của bạn
+          <a href="#contact" className="btn-cta px-7 py-3.5">
+            Đăng ký khảo sát bài toán AI cho doanh nghiệp của bạn
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>

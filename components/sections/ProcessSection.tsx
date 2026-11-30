@@ -19,17 +19,15 @@ export function ProcessSection() {
       <div className="relative max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="max-w-3xl mb-16">
-          <SectionBadge>Phương pháp làm việc 4 giai đoạn</SectionBadge>
+          <SectionBadge>Lộ trình Triển khai &amp; Đào tạo AI 4 Giai đoạn</SectionBadge>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight tracking-tight mb-5 font-heading vietnamese-heading-safe">
-            Quy trình trước,{" "}
-            <span className="text-petrol">phần mềm sau.</span>
+            Khảo sát chuẩn xác,{" "}
+            <span className="text-petrol">chuyển giao thực chiến.</span>
           </h2>
 
           <p className="text-base sm:text-lg text-slate-gray leading-relaxed font-normal">
-            Chúng tôi không đẩy việc qua lại giữa tư vấn nghiệp vụ và kỹ thuật. Một đội ngũ duy
-            nhất cùng bạn đi trọn vẹn 4 giai đoạn cho đến khi hệ thống thực sự tạo ra giá trị
-            đo lường được.
+            Chúng tôi đồng hành trọn vẹn từ khảo sát bài toán thực tế, xây dựng mô hình thử nghiệm (PoC) trong 2 tuần đến tích hợp bảo mật và tập huấn nhân sự toàn diện cho đến khi hệ thống AI thực sự đem lại chỉ số ROI rõ ràng.
           </p>
         </div>
 
@@ -79,10 +77,10 @@ export function ProcessSection() {
         <div className="mt-14 p-6 sm:p-8 rounded-2xl bg-navy text-white flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <h4 className="text-lg font-bold text-white font-heading">
-              Bạn muốn bắt đầu bằng buổi khảo sát hiện trạng tại đơn vị?
+              Bạn muốn bắt đầu bằng buổi đánh giá mức độ sẵn sàng AI (AI Readiness)?
             </h4>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
-              Chuyên gia Synapse Codex sẽ trực tiếp lắng nghe và phác thảo sơ đồ quy trình sơ bộ hoàn toàn miễn phí.
+              Chuyên gia Synapse Codex sẽ trực tiếp khảo sát bài toán, đề xuất giải pháp AI khả thi và dự toán ROI hoàn toàn miễn phí.
             </p>
           </div>
 
@@ -90,7 +88,7 @@ export function ProcessSection() {
             href="#contact"
             className="btn-cta px-6 py-3.5 shrink-0"
           >
-            Đặt lịch tư vấn quy trình
+            Đăng ký tư vấn giải pháp AI
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>

@@ -1,41 +1,18 @@
 <?php
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: GET, OPTIONS");
-header("Content-Type: application/json; charset=UTF-8");
-
-// Các header chống lưu Cache cho API
-header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
-header("Cache-Control: post-check=0, pre-check=0", false);
-header("Pragma: no-cache");
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
-require_once 'config.php';
+// Danh sách dịch vụ (công khai, dùng cho trang chủ và form liên hệ).
+require_once __DIR__ . '/config.php';
 
 try {
-    $stmt = $conn->prepare("SELECT * FROM services ORDER BY id ASC");
-    $stmt->execute();
-    $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    foreach ($services as &$service) {
-        if (!empty($service['features'])) {
-            $jsonDecoded = json_decode($service['features'], true);
-            if (is_array($jsonDecoded)) {
-                $service['features'] = $jsonDecoded;
-            } else {
-                $service['features'] = array_values(array_filter(explode("\n", str_replace("\r", "", $service['features']))));
-            }
-        } else {
-            $service['features'] = [];
-        }
-    }
-
-    echo json_encode(["status" => true, "data" => $services], JSON_UNESCAPED_UNICODE);
+    $services = $pdo->query('SELECT id, title, description, icon, features, pain_point, roi FROM services ORDER BY id ASC')->fetchAll();
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["status" => false, "message" => "Lỗi CSDL: " . $e->getMessage()]);
+    db_error($e);
 }
+
+foreach ($services as &$service) {
+    // features lưu dạng văn bản, mỗi dòng một tính năng
+    $lines = preg_split('/\r?\n/', (string) $service['features']);
+    $service['features'] = array_values(array_filter(array_map('trim', $lines), 'strlen'));
+}
+unset($service);
+
+json_response(['status' => true, 'data' => $services]);

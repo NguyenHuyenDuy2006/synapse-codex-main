@@ -1,65 +1,41 @@
 <?php
-// Bật CORS cho phép kết nối từ Next.js
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Content-Type: application/json; charset=UTF-8");
+require_once __DIR__ . '/config.php';
+require_method('POST');
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
+$data = read_json();
+$username  = trim($data['username'] ?? '');
+$email     = trim($data['email'] ?? '');
+$full_name = trim($data['full_name'] ?? '');
+$password  = $data['password'] ?? '';
+
+if ($username === '' || $email === '' || $full_name === '' || $password === '') {
+    json_error('Vui lòng nhập đầy đủ các trường thông tin.');
 }
-
-// Kết nối cơ sở dữ liệu auth_db
-$host = "localhost";
-$db_name = "auth_db";
-$username_db = "root";
-$password_db = "";
+if (!preg_match('/^[a-zA-Z0-9_]{4,30}$/', $username)) {
+    json_error('Tên đăng nhập gồm 4–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới.');
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    json_error('Email không hợp lệ.');
+}
+if (mb_strlen($full_name) > 100) {
+    json_error('Họ tên tối đa 100 ký tự.');
+}
+if (strlen($password) < 6) {
+    json_error('Mật khẩu phải có ít nhất 6 ký tự.');
+}
 
 try {
-    $conn = new PDO("mysql:host=$host;dbname=$db_name;charset=utf8mb4", $username_db, $password_db);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $check = $pdo->prepare('SELECT id FROM users WHERE username = ? OR email = ? LIMIT 1');
+    $check->execute([$username, $email]);
+    if ($check->fetch()) {
+        json_error('Tên đăng nhập hoặc email đã tồn tại.', 409);
+    }
+
+    // Tài khoản tự đăng ký luôn có quyền 'user'; quyền admin chỉ cấp trong CSDL.
+    $stmt = $pdo->prepare("INSERT INTO users (username, email, full_name, password, role) VALUES (?, ?, ?, ?, 'user')");
+    $stmt->execute([$username, $email, $full_name, password_hash($password, PASSWORD_DEFAULT)]);
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["status" => false, "message" => "Lỗi kết nối CSDL: " . $e->getMessage()]);
-    exit();
+    db_error($e);
 }
 
-// Đọc dữ liệu JSON gửi lên từ Next.js
-$input = file_get_contents("php://input");
-$data = json_decode($input, true);
-
-$username = trim($data['username'] ?? '');
-$email = trim($data['email'] ?? '');
-$full_name = trim($data['full_name'] ?? '');
-$password = trim($data['password'] ?? '');
-
-if (empty($username) || empty($email) || empty($full_name) || empty($password)) {
-    http_response_code(400);
-    echo json_encode(["status" => false, "message" => "Vui lòng nhập đầy đủ các trường thông tin."]);
-    exit();
-}
-
-// Kiểm tra trùng username hoặc email
-$checkStmt = $conn->prepare("SELECT id FROM users WHERE username = ? OR email = ? LIMIT 1");
-$checkStmt->execute([$username, $email]);
-
-if ($checkStmt->fetch()) {
-    http_response_code(409);
-    echo json_encode(["status" => false, "message" => "Tên đăng nhập hoặc email đã tồn tại."]);
-    exit();
-}
-
-// Mã hóa mật khẩu
-$hashed_password = password_hash($password, PASSWORD_BCRYPT);
-
-// Thêm tài khoản mới vào CSDL
-$stmt = $conn->prepare("INSERT INTO users (username, email, full_name, password, role) VALUES (?, ?, ?, ?, 'user')");
-$success = $stmt->execute([$username, $email, $full_name, $hashed_password]);
-
-if ($success) {
-    echo json_encode(["status" => true, "message" => "Đăng ký tài khoản thành công!"]);
-} else {
-    http_response_code(500);
-    echo json_encode(["status" => false, "message" => "Lỗi lưu tài khoản."]);
-}
+json_response(['status' => true, 'message' => 'Đăng ký tài khoản thành công!'], 201);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, User, Mail, ShieldCheck, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { api, errorMessage } from "@/lib/api";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -32,6 +33,10 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!/^[a-zA-Z0-9_]{4,30}$/.test(formData.username)) {
+      setError("Tên đăng nhập gồm 4–30 ký tự: chữ không dấu, số hoặc dấu gạch dưới.");
+      return;
+    }
     if (formData.password.length < 6) {
       setError("Mật khẩu phải chứa ít nhất 6 ký tự.");
       return;
@@ -47,29 +52,16 @@ export default function RegisterPage() {
     setSuccess("");
 
     try {
-      const res = await fetch("http://localhost/synapse-codex-main/backend/register.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: formData.username,
-          email: formData.email,
-          full_name: formData.full_name,
-          password: formData.password,
-        }),
+      await api("register.php", {
+        username: formData.username,
+        email: formData.email,
+        full_name: formData.full_name,
+        password: formData.password,
       });
-
-      const data = await res.json();
-
-      if (res.ok && data.status) {
-        setSuccess("Đăng ký thành công! Đang chuyển đến trang Đăng nhập...");
-        setTimeout(() => {
-          router.push("/login");
-        }, 800);
-      } else {
-        setError(data.message || "Đăng ký thất bại. Vui lòng thử lại.");
-      }
-    } catch {
-      setError("Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra lại dịch vụ XAMPP.");
+      setSuccess("Đăng ký thành công! Đang chuyển đến trang Đăng nhập...");
+      setTimeout(() => router.push("/login"), 800);
+    } catch (err) {
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -129,8 +121,9 @@ export default function RegisterPage() {
 
           <form className="space-y-3.5" onSubmit={handleSubmit}>
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Họ và tên</label>
+              <label htmlFor="full_name" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Họ và tên</label>
               <input
+                id="full_name"
                 name="full_name"
                 type="text"
                 value={formData.full_name}
@@ -141,12 +134,13 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Tên đăng nhập</label>
+              <label htmlFor="username" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Tên đăng nhập</label>
               <div className="relative mt-1">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <User className="h-4 w-4" />
                 </span>
                 <input
+                  id="username"
                   name="username"
                   type="text"
                   value={formData.username}
@@ -158,12 +152,13 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Email liên hệ</label>
+              <label htmlFor="email" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Email liên hệ</label>
               <div className="relative mt-1">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <Mail className="h-4 w-4" />
                 </span>
                 <input
+                  id="email"
                   name="email"
                   type="email"
                   value={formData.email}
@@ -175,12 +170,13 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Mật khẩu</label>
+              <label htmlFor="password" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Mật khẩu</label>
               <div className="relative mt-1">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <Lock className="h-4 w-4" />
                 </span>
                 <input
+                  id="password"
                   name="password"
                   type="password"
                   value={formData.password}
@@ -192,12 +188,13 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Xác nhận mật khẩu</label>
+              <label htmlFor="confirm_password" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Xác nhận mật khẩu</label>
               <div className="relative mt-1">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <ShieldCheck className="h-4 w-4" />
                 </span>
                 <input
+                  id="confirm_password"
                   name="confirm_password"
                   type="password"
                   value={formData.confirm_password}

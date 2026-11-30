@@ -1,36 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { 
-  Plus, 
-  Pencil, 
-  Trash2, 
-  X, 
-  Loader2, 
-  CheckCircle2, 
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  X,
+  Loader2,
+  CheckCircle2,
   AlertCircle,
-  Code,
-  Users,
-  RefreshCw,
   Layers,
   Settings,
   Database,
-  ShieldCheck,
 } from "lucide-react";
 import { AdminNav } from "@/components/layout/AdminNav";
+import { api, errorMessage } from "@/lib/api";
+import { SERVICE_ICONS, ServiceIcon } from "@/lib/serviceIcons";
 
 interface ServiceItem {
   id: number;
   title: string;
   description: string;
   icon: string;
-  features: string[] | string | null;
+  features: string[];
+  pain_point: string | null;
+  roi: string | null;
 }
+
+const EMPTY_FORM = { title: "", description: "", icon: "workflow", features: "", pain_point: "", roi: "" };
 
 export default function AdminServicesPage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [connected, setConnected] = useState<boolean | null>(null);
   
   // State quản lý Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -39,35 +42,7 @@ export default function AdminServicesPage() {
   const [notification, setNotification] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
   // Form State
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    icon: "code",
-    features: "",
-  });
-
-  // 1. Tải danh sách dịch vụ từ backend
-  const fetchServices = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("http://localhost/synapse-codex-main/backend/read.php");
-      const data = await res.json();
-      if (data.status && Array.isArray(data.data)) {
-        setServices(data.data);
-      } else {
-        setServices([]);
-      }
-    } catch {
-      showNotify("error", "Không thể kết nối đến máy chủ Backend.");
-      setServices([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchServices();
-  }, []);
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
   // Thông báo toast
   const showNotify = (type: "success" | "error", msg: string) => {
@@ -75,10 +50,35 @@ export default function AdminServicesPage() {
     setTimeout(() => setNotification(null), 3000);
   };
 
+  // 1. Tải danh sách dịch vụ từ backend
+  const loadServices = useCallback(
+    () =>
+      api<{ status: boolean; data: ServiceItem[] }>("read.php")
+        .then((res) => {
+          setServices(res.data);
+          setConnected(true);
+        })
+        .catch((err) => {
+          setConnected(false);
+          setNotification({ type: "error", msg: errorMessage(err) });
+        })
+        .finally(() => setLoading(false)),
+    []
+  );
+
+  useEffect(() => {
+    loadServices();
+  }, [loadServices]);
+
+  const fetchServices = () => {
+    setLoading(true);
+    loadServices();
+  };
+
   // 2. Mở Modal Thêm mới
   const handleOpenAdd = () => {
     setEditingItem(null);
-    setFormData({ title: "", description: "", icon: "code", features: "" });
+    setFormData(EMPTY_FORM);
     setIsModalOpen(true);
   };
 
@@ -89,9 +89,9 @@ export default function AdminServicesPage() {
       title: item.title,
       description: item.description,
       icon: item.icon,
-      features: Array.isArray(item.features)
-        ? item.features.join("\n")
-        : item.features ?? "",
+      features: item.features.join("\n"),
+      pain_point: item.pain_point ?? "",
+      roi: item.roi ?? "",
     });
     setIsModalOpen(true);
   };
@@ -106,35 +106,22 @@ export default function AdminServicesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.description.trim()) {
-      alert("Vui lòng điền đầy đủ Tiêu đề và Mô tả!");
+      showNotify("error", "Vui lòng điền đầy đủ tiêu đề và mô tả.");
       return;
     }
 
     setSubmitting(true);
     const isEdit = !!editingItem;
-    const url = isEdit
-      ? "http://localhost/synapse-codex-main/backend/update_service.php"
-      : "http://localhost/synapse-codex-main/backend/create_service.php";
-
-    const payload = isEdit ? { id: editingItem.id, ...formData } : formData;
-
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (data.status) {
-        showNotify("success", isEdit ? "Cập nhật dịch vụ thành công!" : "Thêm dịch vụ mới thành công!");
-        handleCloseModal();
-        fetchServices();
-      } else {
-        showNotify("error", data.message || "Thao tác thất bại.");
-      }
-    } catch {
-      showNotify("error", "Lỗi gửi dữ liệu đến máy chủ.");
+      await api(
+        isEdit ? "update_service.php" : "create_service.php",
+        isEdit ? { id: editingItem.id, ...formData } : formData
+      );
+      showNotify("success", isEdit ? "Cập nhật dịch vụ thành công!" : "Thêm dịch vụ mới thành công!");
+      handleCloseModal();
+      fetchServices();
+    } catch (err) {
+      showNotify("error", errorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -147,50 +134,22 @@ export default function AdminServicesPage() {
     }
 
     try {
-      const res = await fetch("http://localhost/synapse-codex-main/backend/delete_service.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
-
-      const data = await res.json();
-      if (data.status) {
-        showNotify("success", "Đã xóa dịch vụ thành công!");
-        fetchServices();
-      } else {
-        showNotify("error", data.message || "Không thể xóa dịch vụ.");
-      }
-    } catch {
-      showNotify("error", "Lỗi kết nối khi xóa.");
+      await api("delete_service.php", { id });
+      showNotify("success", "Đã xóa dịch vụ.");
+      fetchServices();
+    } catch (err) {
+      showNotify("error", errorMessage(err));
     }
   };
 
-  // Đếm tổng số tính năng
-  const totalFeatures = services.reduce((acc, item) => {
-    if (Array.isArray(item.features)) return acc + item.features.length;
-    if (typeof item.features === "string" && item.features.trim()) {
-      return acc + item.features.split("\n").filter(Boolean).length;
-    }
-    return acc;
-  }, 0);
-
-  const renderIcon = (iconName: string) => {
-    switch (iconName) {
-      case "users":
-        return <Users className="h-4 w-4 text-petrol" />;
-      case "refresh-cw":
-        return <RefreshCw className="h-4 w-4 text-petrol" />;
-      default:
-        return <Code className="h-4 w-4 text-petrol" />;
-    }
-  };
+  const totalFeatures = services.reduce((acc, item) => acc + item.features.length, 0);
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans">
       <AdminNav />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Page Header */}
+        {/* Tiêu đề trang */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 mb-1.5 font-medium">
@@ -219,7 +178,7 @@ export default function AdminServicesPage() {
           </button>
         </div>
 
-        {/* Overview Stats */}
+        {/* Thẻ số liệu */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500 mb-2">
@@ -249,15 +208,24 @@ export default function AdminServicesPage() {
               <Database className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Hoạt động bình thường
-              </span>
+              {connected === null ? (
+                <span className="text-xs text-slate-500">Đang kiểm tra...</span>
+              ) : connected ? (
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  Đã kết nối
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                  Mất kết nối
+                </span>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Toast Notification */}
+        {/* Thông báo */}
         {notification && (
           <div
             className={`flex items-center gap-3 p-4 mb-6 rounded-xl border shadow-xs animate-in fade-in duration-200 ${
@@ -275,7 +243,7 @@ export default function AdminServicesPage() {
           </div>
         )}
 
-        {/* Services Table Card */}
+        {/* Bảng dịch vụ */}
         <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-500">
@@ -310,11 +278,7 @@ export default function AdminServicesPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {services.map((item) => {
-                    const featureCount = Array.isArray(item.features)
-                      ? item.features.length
-                      : typeof item.features === "string" && item.features.trim() !== ""
-                      ? item.features.split("\n").filter(Boolean).length
-                      : 0;
+                    const featureCount = item.features.length;
 
                     return (
                       <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
@@ -325,7 +289,7 @@ export default function AdminServicesPage() {
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center shrink-0">
-                              {renderIcon(item.icon)}
+                              <ServiceIcon name={item.icon} className="h-4 w-4" />
                             </div>
                             <div>
                               <p className="font-bold text-slate-900 leading-snug">
@@ -379,7 +343,7 @@ export default function AdminServicesPage() {
       {/* Modal Thêm / Sửa dịch vụ */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 font-heading">
@@ -421,9 +385,11 @@ export default function AdminServicesPage() {
                   onChange={(e) => setFormData({ ...formData, icon: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 focus:border-petrol focus:outline-hidden focus:ring-1 focus:ring-petrol transition"
                 >
-                  <option value="code">Lập trình & Kỹ thuật (Code)</option>
-                  <option value="users">Doanh nghiệp & Con người (Users)</option>
-                  <option value="refresh-cw">Vận hành & Bảo trì liên tục (Refresh)</option>
+                  {SERVICE_ICONS.map((icon) => (
+                    <option key={icon.value} value={icon.value}>
+                      {icon.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -442,6 +408,33 @@ export default function AdminServicesPage() {
               </div>
 
               <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Vấn đề khách hàng đang gặp
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Ví dụ: Khách nhắn tin ngoài giờ không ai trả lời, rớt đơn nhiều..."
+                  value={formData.pain_point}
+                  onChange={(e) => setFormData({ ...formData, pain_point: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 bg-white py-2 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-petrol focus:outline-hidden focus:ring-1 focus:ring-petrol transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Hiệu quả mang lại
+                </label>
+                <input
+                  type="text"
+                  maxLength={255}
+                  placeholder="Ví dụ: Phản hồi dưới 2 giây · Tăng doanh số ngoài giờ"
+                  value={formData.roi}
+                  onChange={(e) => setFormData({ ...formData, roi: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-petrol focus:outline-hidden focus:ring-1 focus:ring-petrol transition"
+                />
+              </div>
+
+              <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Tính năng nghiệp vụ
@@ -450,7 +443,7 @@ export default function AdminServicesPage() {
                 </div>
                 <textarea
                   rows={4}
-                  placeholder={"Khảo sát thực tế hiện trường AS-IS\nChuẩn hóa luồng phê duyệt TO-BE\nĐặc tả kiến trúc giải pháp"}
+                  placeholder={"Hiểu tiếng Việt tự nhiên\nKết nối dữ liệu kho hàng\nChuyển cho nhân viên khi cần"}
                   value={formData.features}
                   onChange={(e) => setFormData({ ...formData, features: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 bg-white py-2 px-3.5 font-sans text-sm text-slate-900 placeholder-slate-400 focus:border-petrol focus:outline-hidden focus:ring-1 focus:ring-petrol transition"

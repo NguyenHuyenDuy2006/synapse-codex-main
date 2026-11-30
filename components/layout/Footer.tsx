@@ -47,8 +47,7 @@ export function Footer() {
               <Logo variant="horizontal" isDarkBackground={true} />
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed max-w-sm">
-              Đối tác chuyển đổi số bắt đầu từ quy trình, không phải nhà bán phần mềm.
-              Hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.
+              Đối tác chiến lược tư vấn, triển khai giải pháp Trí tuệ Nhân tạo (AI) toàn diện cho doanh nghiệp và cung cấp các chương trình đào tạo AI thực chiến chuẩn hóa năng lực đội ngũ.
             </p>
 
             {/* Contact mini */}
@@ -82,8 +81,8 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Phân khúc">
-            <h3 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider font-heading">Phân khúc</h3>
+          <nav aria-label="Đào tạo AI">
+            <h3 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider font-heading">Đào tạo AI</h3>
             <ul className="space-y-2.5">
               {footerLinks.segments.map((link) => (
                 <li key={link.label}>
@@ -139,15 +138,15 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Nút nổi (floating) cuộn mượt về đầu trang khi lướt xuống */}
+      {/* Nút nổi (floating) cuộn mượt về đầu trang khi lướt xuống - đặt trên nút Chatbot */}
       {showScrollTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Cuộn về đầu trang"
           title="Cuộn về đầu trang"
-          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-signal-teal text-navy shadow-lg shadow-signal-teal/30 hover:bg-teal-300 hover:shadow-signal-teal/50 transition-all duration-300 hover:scale-110 flex items-center justify-center cursor-pointer group"
+          className="fixed bottom-20 right-6 z-40 p-2.5 rounded-full bg-white border border-slate-200 text-slate-600 shadow-md hover:bg-slate-50 hover:text-navy hover:border-petrol transition-all duration-300 hover:scale-105 flex items-center justify-center cursor-pointer group"
         >
-          <ArrowUp className="h-5 w-5 group-hover:-translate-y-0.5 transition-transform font-bold" />
+          <ArrowUp className="h-4 w-4 group-hover:-translate-y-0.5 transition-transform" />
           <span className="sr-only">Về đầu trang</span>
         </button>
       )}

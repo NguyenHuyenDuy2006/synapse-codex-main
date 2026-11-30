@@ -3,102 +3,102 @@
 import {
   ArrowRight,
   CheckCircle2,
-  Clock,
-  FileX,
-  FolderOpen,
-  Smartphone,
+  Sparkles,
+  MessageSquareX,
+  FileSpreadsheet,
+  AlertCircle,
+  Headphones,
   BarChart3,
-  CheckSquare,
-  Users,
+  Database,
 } from "lucide-react";
 import { SectionBadge } from "@/components/ui/SectionBadge";
 
 const STATS = [
   {
+    number: "80%",
+    label: "Tự động hóa tác vụ lặp",
+    desc: "Tiết kiệm thời gian xử lý thủ công & CSKH",
+  },
+  {
+    number: "24/7",
+    label: "Phản hồi khách hàng tức thì",
+    desc: "AI Chatbot chăm sóc không gián đoạn",
+  },
+  {
+    number: "3-5x",
+    label: "Tăng tốc độ ra quyết định",
+    desc: "Phân tích dữ liệu & Báo cáo thông minh",
+  },
+  {
     number: "100%",
-    label: "Dự án bắt đầu từ quy trình",
-    desc: "Khảo sát thực tế trước khi viết code",
-  },
-  {
-    number: "01",
-    label: "Nền tảng dữ liệu thống nhất",
-    desc: "Web văn phòng & Mobile hiện trường",
-  },
-  {
-    number: "1/5",
-    label: "Thời gian xử lý & ký duyệt",
-    desc: "Rút ngắn từ 5 ngày xuống vài giờ",
-  },
-  {
-    number: "100%",
-    label: "Đồng hành đến khi dùng thật",
-    desc: "Đào tạo tận nơi & đo lường ROI",
+    label: "Đồng hành đào tạo & chuyển giao",
+    desc: "Nhân sự làm chủ công nghệ thực chiến",
   },
 ];
 
 const VALUE_CHECKS = [
-  "Hiểu quy trình trước, viết phần mềm sau",
-  "Một nền dữ liệu — Web cho văn phòng, Mobile cho hiện trường",
-  "Tuân thủ chặt chẽ Đề án 06, Nghị quyết 57 và an toàn dữ liệu",
-  "Ở lại đào tạo và đo lường cho đến khi hệ thống thực sự được dùng",
+  "Tư vấn lộ trình ứng dụng AI phù hợp với bài toán riêng của từng doanh nghiệp",
+  "Triển khai AI Chatbot 24/7, Tự động hóa quy trình & Phân tích dữ liệu thông minh",
+  "Xây dựng Trợ lý AI tra cứu tri thức nội bộ bảo mật 100% trên máy chủ riêng",
+  "Đào tạo thực chiến cầm tay chỉ việc, chuẩn hóa năng lực AI cho toàn bộ nhân sự",
 ];
 
-// Minh họa bài toán thực tế — TRƯỚC khi có Synapse Codex
+// Minh họa bài toán thực tế — TRƯỚC khi ứng dụng AI
 const BEFORE_STEPS = [
   {
-    icon: FileX,
-    title: "Tờ trình in giấy, chờ chữ ký",
-    desc: "Lãnh đạo đi công tác, hồ sơ nằm chờ 5–7 ngày",
+    icon: MessageSquareX,
+    title: "CSKH quá tải, sót khách ban đêm",
+    desc: "Phản hồi chậm trễ 4–8 tiếng, chi phí trực ca cao, dễ mất khách",
     color: "text-rose-600",
     bg: "bg-white",
     border: "border-rose-100",
   },
   {
-    icon: FolderOpen,
-    title: "Mỗi phòng một file Excel riêng",
-    desc: "Số liệu mâu thuẫn, không thể tổng hợp kịp thời",
+    icon: FileSpreadsheet,
+    title: "Báo cáo thủ công, dữ liệu phân tán",
+    desc: "Mất nhiều ngày tổng hợp Excel, số liệu chậm, khó ra quyết định",
     color: "text-amber-600",
     bg: "bg-white",
     border: "border-amber-100",
   },
   {
-    icon: Clock,
-    title: "Nhập liệu 2 lần, sai sót thường xuyên",
-    desc: "Hiện trường ghi sổ tay, về văn phòng nhập lại",
+    icon: AlertCircle,
+    title: "Nhân sự dùng AI tự phát, rủi ro bảo mật",
+    desc: "Chưa biết viết Prompt chuẩn, dễ để lộ dữ liệu mật của công ty",
     color: "text-orange-600",
     bg: "bg-white",
     border: "border-orange-100",
   },
 ];
 
-// Minh họa sau khi triển khai Synapse Codex
+// Minh họa sau khi triển khai Synapse Codex AI
 const AFTER_STEPS = [
   {
-    icon: CheckSquare,
-    title: "Ký duyệt tức thì trên điện thoại",
-    desc: "Lãnh đạo phê duyệt ngay — dù đang trên đường",
+    icon: Headphones,
+    title: "AI Chatbot phản hồi 24/7 tức thì",
+    desc: "Phản hồi dưới 2 giây, tự động tư vấn và chốt đơn đa kênh",
     color: "text-teal-deep",
     bg: "bg-teal-50/50",
     border: "border-teal-100",
-    tag: "Codex Mobile",
+    tag: "AI Chatbot",
   },
   {
     icon: BarChart3,
-    title: "Báo cáo thống nhất, số liệu thật",
-    desc: "Dashboard tổng hợp từ tất cả phòng ban, tức thời",
+    title: "Báo cáo & Phân tích tự động 5s",
+    desc: "Trực quan hóa tức thời, dự báo xu hướng kinh doanh chuẩn xác",
     color: "text-petrol",
     bg: "bg-petrol/5",
     border: "border-petrol/15",
-    tag: "Codex Web",
+    tag: "AI Analytics",
   },
   {
-    icon: Smartphone,
-    title: "Hiện trường nhập 1 lần, đồng bộ ngay",
-    desc: "Không giấy tờ, không nhập lại — dữ liệu luôn khớp",
+    icon: Database,
+    title: "Trợ lý nội bộ & Đội ngũ thạo AI",
+    desc: "Tra cứu quy chế trong 5s, bảo mật 100%, năng suất nhân 3",
     color: "text-signal-teal",
     bg: "bg-signal-teal/10",
     border: "border-signal-teal/20",
-    tag: "Codex Web + Mobile",
+    tag: "RAG AI & Academy",
   },
 ];
 
@@ -113,17 +113,15 @@ export function HeroSection() {
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Cột trái — Thông điệp & Định vị */}
             <div className="lg:col-span-5 text-left">
-              <SectionBadge className="mb-6">Quy trình trước · Phần mềm sau</SectionBadge>
+              <SectionBadge className="mb-6">Giải pháp AI Doanh nghiệp · Đào tạo AI Thực chiến</SectionBadge>
 
               <h1 className="text-4xl sm:text-5xl xl:text-6xl font-black text-navy leading-tight mb-6 tracking-tight font-heading vietnamese-heading-safe">
-                Chuyển đổi số bắt đầu từ{" "}
-                <span className="text-petrol">cách bạn làm việc.</span>
+                Khai phá sức mạnh AI –{" "}
+                <span className="text-petrol">Tối ưu vận hành doanh nghiệp.</span>
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl font-normal">
-                Synapse Codex không bán thêm một phần mềm có sẵn. Chúng tôi ngồi cùng
-                đội ngũ của bạn, hiểu cách họ đang làm việc — rồi mới thiết kế hệ thống
-                web và di động phù hợp thực tế đó.
+                Synapse Codex đồng hành cùng doanh nghiệp tư vấn chiến lược, triển khai giải pháp AI chuyên sâu và đào tạo chuyển giao công nghệ — biến Trí tuệ Nhân tạo thành đòn bẩy tăng trưởng thực tế.
               </p>
 
               <ul className="space-y-3 mb-10">
@@ -140,14 +138,14 @@ export function HeroSection() {
                   href="#contact"
                   className="btn-cta px-7 py-3.5"
                 >
-                  Tư vấn khảo sát quy trình
+                  Đăng ký tư vấn giải pháp AI
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
-                  href="#solutions"
+                  href="#segments"
                   className="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 hover:border-petrol/60 text-slate-700 hover:text-petrol font-semibold px-6 py-3.5 rounded-xl transition text-sm shadow-xs"
                 >
-                  Khám phá Codex Suite
+                  Khám phá khóa đào tạo AI
                 </a>
               </div>
             </div>
@@ -160,7 +158,7 @@ export function HeroSection() {
                   <div className="flex items-center gap-2 mb-4">
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
                     <p className="text-xs font-bold text-rose-800 uppercase tracking-wider">
-                      Vận hành hiện tại
+                      Trước khi ứng dụng AI
                     </p>
                   </div>
                   <div className="space-y-3">
@@ -182,7 +180,7 @@ export function HeroSection() {
                     ))}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-4 text-center italic">
-                    Quy trình rời rạc, dữ liệu phân mảnh
+                    Vận hành thủ công, dữ liệu phân tán & chậm trễ
                   </p>
                 </div>
 
@@ -191,7 +189,7 @@ export function HeroSection() {
                   <div className="flex items-center gap-2 mb-4">
                     <span className="w-2.5 h-2.5 rounded-full bg-signal-teal" />
                     <p className="text-xs font-bold text-teal-deep uppercase tracking-wider">
-                      Sau Synapse Codex
+                      Sau giải pháp Synapse Codex AI
                     </p>
                   </div>
                   <div className="space-y-3">
@@ -218,17 +216,17 @@ export function HeroSection() {
                     ))}
                   </div>
                   <p className="text-[11px] text-teal-deep font-semibold mt-4 text-center italic">
-                    Một nền dữ liệu · Vận hành thông minh
+                    Tự động hóa 24/7 · Năng suất bứt phá
                   </p>
                 </div>
               </div>
 
-              {/* Cầu nối Codex Flow */}
+              {/* Cầu nối AI Solutions & Academy */}
               <div className="hidden sm:flex items-center justify-center gap-4 mt-5">
                 <div className="h-px flex-1 bg-slate-200" />
                 <div className="flex items-center gap-2 bg-white border border-petrol/30 px-4 py-2 rounded-full text-xs font-bold text-navy shadow-sm">
-                  <Users className="h-3.5 w-3.5 text-petrol" />
-                  Codex Flow — Tư vấn & Tái thiết kế quy trình
+                  <Sparkles className="h-3.5 w-3.5 text-petrol" />
+                  AI Solutions & Academy — Tư vấn chiến lược & Đào tạo thực chiến
                 </div>
                 <div className="h-px flex-1 bg-slate-200" />
               </div>

@@ -25,14 +25,14 @@ export function AboutSection() {
       <div className="relative max-w-7xl mx-auto px-6">
         {/* Tuyên bố sứ mệnh & Tầm nhìn */}
         <div className="max-w-4xl mb-16">
-          <SectionBadge>Về Synapse Codex</SectionBadge>
+          <SectionBadge>Về Synapse Codex AI</SectionBadge>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight mb-6 font-heading vietnamese-heading-safe">
-            Kết nối con người, quy trình và công nghệ thành một hệ thống thống nhất.
+            Kết nối trí tuệ con người và sức mạnh AI thành lợi thế cạnh tranh vượt trội.
           </h2>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-3xl">
-            Tên gọi của chúng tôi kết hợp giữa <strong className="text-navy font-semibold">"Synapse"</strong> (khớp thần kinh, nơi tín hiệu được truyền đi thông suốt) và <strong className="text-navy font-semibold">"Codex"</strong> (bộ sách tri thức, sự tích lũy kinh nghiệm và gợi nhắc code). Synapse Codex sinh ra để trở thành người kết nối: hiểu quy trình trước, viết phần mềm sau, và ở lại cho đến khi hệ thống thực sự được dùng.
+            Tên gọi của chúng tôi kết hợp giữa <strong className="text-navy font-semibold">"Synapse"</strong> (khớp thần kinh kết nối trí tuệ) và <strong className="text-navy font-semibold">"Codex"</strong> (kho tàng tri thức chuẩn mực). Synapse Codex sinh ra để trở thành đối tác chiến lược: tư vấn bài toán thực tế, triển khai giải pháp AI chuyên sâu và đào tạo chuyển giao cho đến khi doanh nghiệp của bạn hoàn toàn tự chủ công nghệ.
           </p>
         </div>
 

@@ -6,27 +6,27 @@ import { SectionBadge } from "@/components/ui/SectionBadge";
 const TESTIMONIALS = [
   {
     quote:
-      "Trước đây mỗi hồ sơ mất 4–5 ngày luân chuyển giữa các phòng. Sau khi triển khai Codex Web, chúng tôi xử lý xong trong ngày — và lãnh đạo có thể ký duyệt ngay trên điện thoại khi đi công tác. Đây là điều chưa bao giờ xảy ra trước đó.",
-    author: "Lãnh đạo phụ trách cải cách hành chính",
-    org: "UBND cấp Huyện, Đồng bằng sông Cửu Long",
-    tag: "Khối Cơ quan Nhà nước",
-    tagColor: "bg-navy/10 text-navy border-navy/20",
-  },
-  {
-    quote:
-      "Chúng tôi đã thử 2 phần mềm khác trước đó — nhân viên đều không chịu dùng vì quá phức tạp so với cách họ làm việc thực tế. Synapse Codex làm điều ngược lại: họ ngồi cùng đội của chúng tôi 3 ngày, hiểu hết cách chúng tôi vận hành, rồi mới thiết kế. Kết quả là tỷ lệ nhân viên tự sử dụng đạt 94% chỉ sau 2 tuần.",
-    author: "Giám đốc Vận hành",
-    org: "Tập đoàn dịch vụ đa chi nhánh, TP. Hồ Chí Minh",
-    tag: "Khối Doanh nghiệp",
+      "Trước đây mỗi tháng chúng tôi bỏ lỡ hàng trăm khách hàng nhắn tin ban đêm hoặc cuối tuần. Sau khi triển khai AI Chatbot thông minh của Synapse Codex, khách nhắn lúc nào cũng được trả lời ngay, doanh thu ngoài giờ tăng rõ rệt mà không cần tuyển thêm nhân sự trực đêm.",
+    author: "Giám đốc Kinh doanh",
+    org: "Chuỗi thương mại & dịch vụ bán lẻ, TP. Hồ Chí Minh",
+    tag: "AI Chatbot & CSKH 24/7",
     tagColor: "bg-petrol/10 text-petrol border-petrol/20",
   },
   {
     quote:
-      "Điều tôi đánh giá cao nhất không phải phần mềm — mà là họ ở lại đào tạo từng nhóm nhân viên cho đến khi mọi người thực sự biết dùng. Hầu hết nhà thầu CNTT bàn giao xong là biến mất. Synapse Codex thì không.",
-    author: "Trưởng phòng Công nghệ thông tin",
-    org: "Sở chuyên môn, khu vực miền Tây",
-    tag: "Khối Cơ quan Nhà nước",
+      "Kho văn bản và hợp đồng hơn 10 năm của công ty trước đây tìm kiếm rất vất vả. Trợ lý AI tra cứu nội bộ (RAG) do Synapse Codex xây dựng trên máy chủ riêng giúp nhân viên hỏi đáp và tìm thấy căn cứ điều khoản chỉ trong 5 giây. Độ bảo mật và độ chính xác thực sự ấn tượng.",
+    author: "Giám đốc Vận hành & Pháp chế",
+    org: "Tập đoàn đầu tư & tài chính đa ngành",
+    tag: "Trợ lý AI Nội bộ (RAG)",
     tagColor: "bg-navy/10 text-navy border-navy/20",
+  },
+  {
+    quote:
+      "Khóa tập huấn AI của Synapse Codex thay đổi hoàn toàn tư duy làm việc của cả công ty. Không lý thuyết suông, giảng viên hướng dẫn nhân sự thực hành Prompt Engineering và tự động hóa báo cáo trên chính dữ liệu thật. Năng suất phòng Marketing và Hành chính tăng gấp 3 lần ngay sau khóa học.",
+    author: "Trưởng phòng Nhân sự & Đào tạo",
+    org: "Công ty truyền thông & công nghệ số, Cần Thơ",
+    tag: "Khóa đào tạo AI Doanh nghiệp",
+    tagColor: "bg-signal-teal/15 text-navy border-signal-teal/30",
   },
 ];
 
@@ -41,12 +41,11 @@ export function TestimonialsSection() {
         <div className="max-w-2xl mb-14">
           <SectionBadge>Khách hàng nói gì</SectionBadge>
           <h2 className="text-3xl sm:text-4xl font-black text-navy leading-tight tracking-tight mt-4 mb-4 font-heading vietnamese-heading-safe">
-            Kết quả thực tế từ{" "}
-            <span className="text-petrol">người dùng hệ thống.</span>
+            Phản hồi từ{" "}
+            <span className="text-petrol">khách hàng và học viên.</span>
           </h2>
           <p className="text-base text-slate-gray leading-relaxed font-normal">
-            Chúng tôi bảo mật danh tính khách hàng theo thỏa thuận NDA — nhưng câu chuyện
-            vận hành là thật, số liệu là thật.
+            Một số phản hồi tiêu biểu sau khi triển khai giải pháp và khóa đào tạo.
           </p>
         </div>
 
@@ -83,8 +82,7 @@ export function TestimonialsSection() {
 
         {/* Trust note */}
         <p className="text-center text-xs text-slate-400 mt-8 max-w-xl mx-auto">
-          * Danh tính khách hàng được ẩn theo thỏa thuận NDA. Tham khảo đầy đủ hồ sơ năng
-          lực và danh sách khách hàng thực tế qua buổi tư vấn.
+          * Nội dung phản hồi mang tính minh họa trong phạm vi đồ án.
         </p>
       </div>
     </section>

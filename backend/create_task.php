@@ -1,57 +1,39 @@
 <?php
-// Cấu hình CORS (Lưu ý: Allow-Methods là POST)
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Content-Type: application/json; charset=UTF-8");
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/task_common.php';
+require_method('POST');
+require_admin();
 
-// Chống trình duyệt lưu cache
-header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
-header("Cache-Control: post-check=0, pre-check=0", false);
-header("Pragma: no-cache");
+$data = read_json();
+$project_id  = (int) ($data['project_id'] ?? 0);
+$assigned_to = (int) ($data['assigned_to'] ?? 0);
+$title       = trim($data['title'] ?? '');
+$description = trim($data['description'] ?? '');
+$due_date    = trim($data['due_date'] ?? '') ?: null;
 
-// Xử lý preflight request
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
+if ($project_id <= 0 || $assigned_to <= 0 || $title === '') {
+    json_error('Vui lòng nhập đủ: dự án, người thực hiện và tiêu đề công việc.');
 }
-
-require_once 'config.php';
-
-// Đọc luồng dữ liệu JSON gửi lên từ Frontend
-$input = file_get_contents("php://input");
-$data = json_decode($input, true);
-
-// Bóc tách dữ liệu
-$project_id = isset($data['project_id']) ? intval($data['project_id']) : 0;
-$assigned_to = isset($data['assigned_to']) ? intval($data['assigned_to']) : 0;
-$title = isset($data['title']) ? trim($data['title']) : '';
-$description = isset($data['description']) ? trim($data['description']) : '';
-$due_date = !empty($data['due_date']) ? trim($data['due_date']) : null; // Có thể null nếu không chọn ngày
-
-// Kiểm tra dữ liệu đầu vào cơ bản
-if ($project_id <= 0 || $assigned_to <= 0 || empty($title)) {
-    http_response_code(400);
-    echo json_encode(["status" => false, "message" => "Vui lòng cung cấp đầy đủ thông tin: Dự án, Người thực hiện và Tiêu đề công việc."]);
-    exit();
+if (mb_strlen($title) > 255) {
+    json_error('Tiêu đề tối đa 255 ký tự.');
+}
+if (!valid_date($due_date)) {
+    json_error('Hạn hoàn thành không hợp lệ.');
 }
 
 try {
-    // Thêm task mới vào CSDL
-    $sql = "INSERT INTO tasks (project_id, assigned_to, title, description, due_date) VALUES (?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$project_id, $assigned_to, $title, $description, $due_date]);
-
-    // Trả về thông báo thành công
-    echo json_encode([
-        "status" => true, 
-        "message" => "Phân công task thành công!"
-    ], JSON_UNESCAPED_UNICODE);
-
+    // Task mới đã có người nhận nên bắt đầu ở cột "Đã giao".
+    $stmt = $pdo->prepare(
+        "INSERT INTO tasks (project_id, assigned_to, title, description, status, due_date) VALUES (?, ?, ?, ?, 'assign', ?)"
+    );
+    $stmt->execute([$project_id, $assigned_to, $title, $description ?: null, $due_date]);
+    $task = find_task($pdo, (int) $pdo->lastInsertId());
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode([
-        "status" => false, 
-        "message" => "Lỗi CSDL: " . $e->getMessage()
-    ]);
+    // Mã 23000: vi phạm khóa ngoại (dự án hoặc thành viên không tồn tại)
+    if ($e->getCode() === '23000') {
+        json_error('Dự án hoặc thành viên không tồn tại.');
+    }
+    db_error($e);
 }
+
+json_response(['status' => true, 'message' => 'Đã tạo task.', 'data' => $task], 201);

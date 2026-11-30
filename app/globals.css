@@ -164,7 +164,7 @@
     animation: orbitalDrift 13s linear infinite reverse;
   }
 
-  /* Motif "Trang mở" — góc vát 45° ở góc dưới cùng bên phải theo Art Direction */
+  /* Thẻ có góc dưới bên phải vát 45° */
   .card-chamfer {
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
   }

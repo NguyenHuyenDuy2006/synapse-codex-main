@@ -1,47 +1,21 @@
 <?php
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Content-Type: application/json; charset=UTF-8");
+require_once __DIR__ . '/config.php';
+require_method('POST');
+require_admin();
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
-require_once 'config.php';
-
-$input = file_get_contents("php://input");
-$data = json_decode($input, true);
-
-$id = isset($data['id']) ? intval($data['id']) : 0;
-
+$id = (int) (read_json()['id'] ?? 0);
 if ($id <= 0) {
-    http_response_code(400);
-    echo json_encode(["status" => false, "message" => "ID task không hợp lệ."]);
-    exit();
+    json_error('ID task không hợp lệ.');
 }
 
 try {
-    $sql = "DELETE FROM tasks WHERE id = ?";
-    $stmt = $conn->prepare($sql);
+    $stmt = $pdo->prepare('DELETE FROM tasks WHERE id = ?');
     $stmt->execute([$id]);
-
-    if ($stmt->rowCount() > 0) {
-        echo json_encode([
-            "status" => true,
-            "message" => "Xóa task thành công!"
-        ], JSON_UNESCAPED_UNICODE);
-    } else {
-        echo json_encode([
-            "status" => false,
-            "message" => "Không tìm thấy task để xóa hoặc đã bị xóa."
-        ], JSON_UNESCAPED_UNICODE);
-    }
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode([
-        "status" => false,
-        "message" => "Lỗi CSDL: " . $e->getMessage()
-    ]);
+    db_error($e);
 }
+
+if ($stmt->rowCount() === 0) {
+    json_error('Không tìm thấy task.', 404);
+}
+json_response(['status' => true, 'message' => 'Đã xóa task.']);

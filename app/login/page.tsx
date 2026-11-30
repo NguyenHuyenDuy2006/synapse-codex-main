@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, User, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { api, errorMessage } from "@/lib/api";
+import { setCurrentUser, type CurrentUser } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,30 +32,12 @@ export default function LoginPage() {
     setSuccess("");
 
     try {
-      const res = await fetch("http://localhost/synapse-codex-main/backend/login.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.status) {
-        localStorage.setItem("user", JSON.stringify(data.user));
-        setSuccess("Đăng nhập thành công! Đang chuyển hướng...");
-        
-        setTimeout(() => {
-          if (data.user.role === "admin") {
-            router.push("/admin/projects");
-          } else {
-            router.push("/");
-          }
-        }, 600);
-      } else {
-        setError(data.message || "Tài khoản hoặc mật khẩu không chính xác.");
-      }
-    } catch {
-      setError("Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra lại dịch vụ XAMPP.");
+      const data = await api<{ status: boolean; user: CurrentUser }>("login.php", formData);
+      setCurrentUser(data.user);
+      setSuccess("Đăng nhập thành công! Đang chuyển hướng...");
+      router.push(data.user.role === "admin" ? "/admin/consultations" : "/tai-khoan");
+    } catch (err) {
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -113,13 +97,15 @@ export default function LoginPage() {
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Tên đăng nhập</label>
+              <label htmlFor="username" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Tên đăng nhập</label>
               <div className="relative mt-1.5">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <User className="h-4 w-4" />
                 </span>
                 <input
+                  id="username"
                   name="username"
+                  autoComplete="username"
                   type="text"
                   value={formData.username}
                   onChange={handleChange}
@@ -130,13 +116,15 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">Mật khẩu</label>
+              <label htmlFor="password" className="text-xs font-bold text-slate-300 uppercase tracking-wider">Mật khẩu</label>
               <div className="relative mt-1.5">
                 <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <Lock className="h-4 w-4" />
                 </span>
                 <input
+                  id="password"
                   name="password"
+                  autoComplete="current-password"
                   type="password"
                   value={formData.password}
                   onChange={handleChange}

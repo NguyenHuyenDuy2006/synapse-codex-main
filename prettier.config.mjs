@@ -1,6 +1,6 @@
-export default {
+const config = {
   semi: true,
-  singleQuote: true,
+  singleQuote: false,
   tabWidth: 2,
   trailingComma: "es5",
   printWidth: 100,
@@ -9,3 +9,5 @@ export default {
   endOfLine: "lf",
   plugins: ["prettier-plugin-tailwindcss"],
 };
+
+export default config;

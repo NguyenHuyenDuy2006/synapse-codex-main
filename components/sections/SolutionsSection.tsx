@@ -5,8 +5,8 @@ import { solutions, targetSegments, technologyApproach } from "@/lib/constants";
 import {
   Workflow,
   LayoutDashboard,
-  Smartphone,
-  HeartHandshake,
+  BookOpen,
+  GraduationCap,
   ArrowRight,
   CheckCircle2,
   Building2,
@@ -16,10 +16,10 @@ import {
 import { SectionBadge } from "@/components/ui/SectionBadge";
 
 const ICON_MAP: Record<string, ReactNode> = {
-  "codex-flow": <Workflow className="h-6 w-6 text-signal-teal" />,
-  "codex-web": <LayoutDashboard className="h-6 w-6 text-petrol" />,
-  "codex-mobile": <Smartphone className="h-6 w-6 text-signal-teal" />,
-  "codex-care": <HeartHandshake className="h-6 w-6 text-petrol" />,
+  "ai-consulting": <Workflow className="h-6 w-6 text-signal-teal" />,
+  "ai-automation": <LayoutDashboard className="h-6 w-6 text-petrol" />,
+  "ai-knowledge": <BookOpen className="h-6 w-6 text-signal-teal" />,
+  "ai-academy": <GraduationCap className="h-6 w-6 text-petrol" />,
 };
 
 const PILLAR_ACCENTS = [
@@ -37,15 +37,15 @@ export function SolutionsSection() {
       <div className="relative max-w-7xl mx-auto px-6">
         {/* Header Section */}
         <div className="max-w-3xl mb-16">
-          <SectionBadge>Bộ giải pháp Codex Suite — Bức tranh toàn cảnh</SectionBadge>
+          <SectionBadge>Hệ sinh thái Giải pháp & Đào tạo AI toàn diện</SectionBadge>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-navy leading-tight tracking-tight mb-5 font-heading vietnamese-heading-safe">
-            4 Sản phẩm cốt lõi,{" "}
-            <span className="text-petrol">một nền dữ liệu thống nhất.</span>
+            4 Trụ cột cốt lõi,{" "}
+            <span className="text-petrol">chuyển hóa toàn diện doanh nghiệp bằng AI.</span>
           </h2>
 
           <p className="text-base sm:text-lg text-slate-gray leading-relaxed font-normal">
-            <strong className="text-navy font-semibold">Codex Flow</strong> là bước khởi đầu then chốt: lắng nghe, khảo sát và chuẩn hóa quy trình thực tế. Từ đó, <strong className="text-navy font-semibold">Codex Web</strong> và <strong className="text-navy font-semibold">Codex Mobile</strong> hiện thực hóa dòng dữ liệu thông suốt, cùng <strong className="text-navy font-semibold">Codex Care</strong> bảo chứng hiệu quả lâu dài. <span className="text-slate-500">Xem các phân hệ kỹ thuật chi tiết ở phần bên dưới.</span>
+            Từ <strong className="text-navy font-semibold">Tư vấn chiến lược AI</strong> định hình bài toán và lộ trình hoàn vốn (ROI), đến <strong className="text-navy font-semibold">AI Automation & Chatbot</strong> tự động hóa vận hành 24/7, <strong className="text-navy font-semibold">Trợ lý AI nội bộ</strong> bảo mật dữ liệu tuyệt đối, và <strong className="text-navy font-semibold">AI Academy</strong> chuyển giao năng lực thực chiến cho toàn bộ đội ngũ.
           </p>
         </div>
 
@@ -114,12 +114,12 @@ export function SolutionsSection() {
         {/* Khối đóng gói theo 2 phân khúc khách hàng */}
         <div id="segments" className="scroll-mt-24">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <SectionBadge>Đóng gói theo nhu cầu đặc thù</SectionBadge>
+            <SectionBadge>Giải pháp Doanh nghiệp & Đào tạo Nhân sự</SectionBadge>
             <h3 className="text-2xl sm:text-3xl font-black text-navy mt-1 font-heading vietnamese-heading-safe">
-              Hai thị trường cùng một lời hứa, thiết kế riêng theo đặc thù
+              Hai mũi nhọn song hành, đáp ứng trọn vẹn nhu cầu ứng dụng AI
             </h3>
             <p className="text-sm text-slate-gray mt-2 font-normal">
-              Doanh nghiệp cần hiệu quả và đo lường ROI; Cơ quan Nhà nước cần an toàn, tuân thủ pháp lý và phục vụ người dân tốt hơn.
+              Doanh nghiệp cần giải pháp công nghệ tự động hóa, tăng trưởng doanh thu và bảo mật dữ liệu; Nhân sự cần kỹ năng AI thực chiến để nhân bản năng suất làm việc.
             </p>
           </div>
 
